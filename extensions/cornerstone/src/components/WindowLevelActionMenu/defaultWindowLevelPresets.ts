@@ -7,6 +7,8 @@ const defaultWindowLevelPresets = {
     { id: 'ct-liver', description: 'Liver', window: '150', level: '90' },
     { id: 'ct-bone', description: 'Bone', window: '2500', level: '480' },
     { id: 'ct-brain', description: 'Brain', window: '80', level: '40' },
+    { id: 'ct-angio', description: 'Angio', window: '600', level: '300' },
+    { id: 'ct-chest', description: 'Chest', window: '400', level: '40' },
   ],
 
   PT: [

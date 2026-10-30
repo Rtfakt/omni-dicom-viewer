@@ -25,16 +25,20 @@ const compare = (a, b, defaultCompare = 0): number => {
  * order or in study instance UID order - not very useful, but
  * if not specifically specified then at least making it consistent is useful.
  */
-const getStudiesfromDisplaySets = (displaysets): StudyMetadata[] => {
+const getStudiesfromDisplaySets = (displaySets): StudyMetadata[] => {
   const studyMap = {};
 
-  const ret = displaySets.reduce((prev, curr) => {
-    const { StudyInstanceUID } = curr;
-    if (!studyMap[StudyInstanceUID]) {
-      const study = DicomMetadataStore.getStudy(StudyInstanceUID);
-      studyMap[StudyInstanceUID] = study;
-      prev.push(study);
+  const ret = (displaySets || []).reduce((prev, displaySet) => {
+    const StudyInstanceUID = displaySet?.StudyInstanceUID;
+    if (!StudyInstanceUID || studyMap[StudyInstanceUID]) {
+      return prev;
     }
+    const study = DicomMetadataStore.getStudy(StudyInstanceUID);
+    if (!study) {
+      return prev;
+    }
+    studyMap[StudyInstanceUID] = study;
+    prev.push(study);
     return prev;
   }, []);
   // Return the sorted studies, first on study date and second on study instance UID
@@ -52,7 +56,10 @@ const getStudiesFromUIDs = (studyUids: string[]): StudyMetadata[] => {
   if (!studyUids?.length) {
     return;
   }
-  return studyUids.map(uid => DicomMetadataStore.getStudy(uid));
+  const studies = studyUids
+    .map(uid => (uid ? DicomMetadataStore.getStudy(uid) : undefined))
+    .filter((study): study is StudyMetadata => Boolean(study));
+  return studies.length ? studies : undefined;
 };
 
 /** Gets the array of studies */

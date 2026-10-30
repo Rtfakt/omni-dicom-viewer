@@ -1,4 +1,5 @@
 import { Types, DicomMetadataStore, utils } from '@ohif/core';
+import i18n from 'i18next';
 import { datasetToDicomBlob, setNonEnumerableInstanceProperty } from './utils/dicomWriter';
 import { registerNaturalizedDatasetsForLocalWadouri } from './utils/registerNaturalizedDatasetForLocalWadouri';
 import { registerStoredInstanceImageIds } from './utils/registerStoredInstanceImageId';
@@ -29,13 +30,21 @@ import { useViewportsByPositionStore } from './stores/useViewportsByPositionStor
 import { useToggleOneUpViewportGridStore } from './stores/useToggleOneUpViewportGridStore';
 import requestDisplaySetCreationForStudy from './Panels/requestDisplaySetCreationForStudy';
 import promptSaveReport from './utils/promptSaveReport';
+import {
+  buildLocalViewerPath,
+  filesFromDataTransfer,
+  filesToStudies,
+  pickLocalDicomFiles,
+} from './utils/loadLocalDicomFiles';
+import { selectPatientMammography } from './hangingprotocols/utils/patientMammography';
+import { selectPatientNewestStudy } from './hangingprotocols/utils/selectPatientStudy';
 
 export type HangingProtocolParams = {
   protocolId?: string;
   stageIndex?: number;
   activeStudyUID?: string;
   stageId?: string;
-  reset?: false;
+  reset?: boolean;
 };
 
 export type UpdateViewportDisplaySetParams = {
@@ -387,6 +396,8 @@ const commandsModule = ({
       reset = false,
     }: HangingProtocolParams): boolean => {
       const toUseStudyInstanceUID = activeStudyUID || StudyInstanceUID;
+      // Captured before stageIndex is filled from the stage cache below.
+      const hasRequestedStage = stageId !== undefined || stageIndex !== undefined;
       try {
         // Stores in the state the display set selector id to displaySetUID mapping
         // Pass in viewportId for the active viewport.  This item will get set as
@@ -432,15 +443,20 @@ const commandsModule = ({
             stageIndex === undefined &&
             stageId === undefined)
         ) {
-          // Run the hanging protocol fresh, re-using the existing study data
-          // This is done on reset or when the study changes and we haven't yet
-          // applied it, and don't specify exact stage to use.
+          // Run the hanging protocol fresh, re-using the existing study data.
+          // reset only skips a cached viewport grid. A requested stage still
+          // has to be applied, otherwise CC/ML always reopen the first stage.
           const displaySets = displaySetService.getActiveDisplaySets();
-          const activeStudy = {
-            StudyInstanceUID: toUseStudyInstanceUID,
-            displaySets,
-          };
-          hangingProtocolService.run(activeStudy, protocolId);
+          hangingProtocolService.run(
+            {
+              displaySets,
+              activeStudy: toUseStudyInstanceUID
+                ? { StudyInstanceUID: toUseStudyInstanceUID }
+                : undefined,
+            },
+            protocolId,
+            hasRequestedStage ? { stageId, stageIndex: useStageIdx } : undefined
+          );
         } else if (
           protocolId === hpInfo.protocolId &&
           useStageIdx === hpInfo.stageIndex &&
@@ -472,6 +488,132 @@ const commandsModule = ({
         return true;
       } catch (e) {
         console.error(e);
+        uiNotificationService.show({
+          title: 'Apply Hanging Protocol',
+          message: 'The hanging protocol could not be applied.',
+          type: 'error',
+          duration: 3000,
+        });
+        return false;
+      }
+    },
+
+    /**
+     * Hangs only the clicked patient's mammography. Other patients loaded in
+     * the same session stay in the study list and are not placed in viewports.
+     */
+    showPatientMammography: ({ StudyInstanceUID }: { StudyInstanceUID: string }): boolean => {
+      if (!StudyInstanceUID) {
+        return false;
+      }
+
+      const studies = DicomMetadataStore.getStudyInstanceUIDs()
+        .map(uid => DicomMetadataStore.getStudy(uid))
+        .filter(Boolean);
+      const selection = selectPatientMammography({
+        studyInstanceUID: StudyInstanceUID,
+        studies,
+        displaySets: displaySetService.getActiveDisplaySets(),
+      });
+
+      const hpState = hangingProtocolService.getState();
+      const options =
+        hpState?.protocolId === '@ohif/hpMammo'
+          ? { stageIndex: hpState.stageIndex, stageId: hpState.stageId }
+          : { stageId: 'cc-ml', stageIndex: 0 };
+
+      const hang = (studiesToHang, displaySetsToHang, activeStudy) => {
+        try {
+          hangingProtocolService.run(
+            {
+              studies: studiesToHang,
+              displaySets: displaySetsToHang,
+              activeStudy,
+            },
+            '@ohif/hpMammo',
+            options
+          );
+          return true;
+        } catch (error) {
+          console.error(error);
+          uiNotificationService.show({
+            title: i18n.t('Hps:Mammography'),
+            message: i18n.t('Hps:The hanging protocol could not be applied.'),
+            type: 'error',
+            duration: 3000,
+          });
+          return false;
+        }
+      };
+
+      if (!selection.studies.length || !selection.displaySets.length) {
+        const clickedStudy = studies.find(study => study.StudyInstanceUID === StudyInstanceUID);
+        uiNotificationService.show({
+          title: i18n.t('Hps:Mammography'),
+          message: i18n.t('Hps:This patient has no mammography images.'),
+          type: 'info',
+          duration: 3000,
+        });
+        if (clickedStudy) {
+          // Replace the hanging set so another patient's images do not stay on screen.
+          hang([clickedStudy], [], clickedStudy);
+        }
+        return false;
+      }
+
+      return hang(selection.studies, selection.displaySets, selection.studies[0]);
+    },
+
+    /**
+     * Hangs the newest study of the clicked patient in the default 1x1 layout.
+     * Other patients stay in the study list and are not placed in viewports.
+     */
+    showPatientStudy: async ({ StudyInstanceUID }: { StudyInstanceUID: string }): Promise<boolean> => {
+      if (!StudyInstanceUID) {
+        return false;
+      }
+
+      const collectStudies = () =>
+        DicomMetadataStore.getStudyInstanceUIDs()
+          .map(uid => DicomMetadataStore.getStudy(uid))
+          .filter(Boolean);
+
+      const select = () =>
+        selectPatientNewestStudy({
+          studyInstanceUID: StudyInstanceUID,
+          studies: collectStudies(),
+          displaySets: displaySetService.getActiveDisplaySets(),
+        });
+
+      let selection = select();
+
+      if (!selection.studies.length) {
+        return false;
+      }
+
+      const newestStudy = selection.studies[0];
+      if (!selection.displaySets.length) {
+        const [dataSource] = extensionManager.getActiveDataSource();
+        await requestDisplaySetCreationForStudy(
+          dataSource,
+          displaySetService,
+          newestStudy.StudyInstanceUID
+        );
+        selection = select();
+      }
+
+      try {
+        hangingProtocolService.run(
+          {
+            studies: selection.studies,
+            displaySets: selection.displaySets,
+            activeStudy: selection.studies[0],
+          },
+          'default'
+        );
+        return Boolean(selection.displaySets.length);
+      } catch (error) {
+        console.error(error);
         uiNotificationService.show({
           title: 'Apply Hanging Protocol',
           message: 'The hanging protocol could not be applied.',
@@ -899,6 +1041,112 @@ const commandsModule = ({
      * @param workflowId - command option to force a specific workflow (mode id)
      *   instead of the default/first applicable one
      */
+    loadLocalDicomFiles: async ({
+      files,
+      dataTransfer,
+      directory = false,
+    }: {
+      files?: File[];
+      dataTransfer?: DataTransfer;
+      directory?: boolean;
+    } = {}) => {
+      let selected = files;
+      if (!selected?.length && dataTransfer) {
+        selected = await filesFromDataTransfer(dataTransfer);
+      } else if (!selected?.length) {
+        selected = await pickLocalDicomFiles(directory);
+      }
+      if (!selected?.length) {
+        if (directory) {
+          uiNotificationService.show({
+            title: 'Local files',
+            message: 'No files were found in the selected folder.',
+            type: 'error',
+          });
+        }
+        return;
+      }
+
+      const studies = await filesToStudies(selected);
+      if (!studies.length) {
+        uiNotificationService.show({
+          title: 'Local files',
+          message: 'No DICOM files were found in the selection.',
+          type: 'error',
+        });
+        return;
+      }
+
+      actions.navigateHistory({
+        to: buildLocalViewerPath(studies),
+      });
+    },
+
+    openLocalDicomFiles: options => actions.loadLocalDicomFiles({ ...options, directory: false }),
+
+    openLocalDicomFolder: options => actions.loadLocalDicomFiles({ ...options, directory: true }),
+
+    toggleViewerFullscreen: () => {
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.();
+        return;
+      }
+      document.documentElement.requestFullscreen?.();
+    },
+
+    togglePatientInfo: () => {
+      document.body.classList.toggle('ohif-hide-patient-info');
+    },
+
+    firstSeries: () => {
+      actions.jumpViewportDisplaySet({ position: 'first' });
+    },
+
+    lastSeries: () => {
+      actions.jumpViewportDisplaySet({ position: 'last' });
+    },
+
+    jumpViewportDisplaySet: ({ position }: { position: 'first' | 'last' }) => {
+      const currentDisplaySets = [...displaySetService.activeDisplaySets].filter(
+        displaySet => !displaySet.madeInClient
+      );
+      if (!currentDisplaySets.length) {
+        return;
+      }
+
+      const { activeViewportId, viewports, isHangingProtocolLayout } =
+        viewportGridService.getState();
+      const activeViewport = viewports.get(activeViewportId);
+      if (!activeViewport) {
+        return;
+      }
+
+      const target =
+        position === 'first'
+          ? currentDisplaySets[0]
+          : currentDisplaySets[currentDisplaySets.length - 1];
+
+      if (activeViewport.displaySetInstanceUIDs?.includes(target.displaySetInstanceUID)) {
+        return;
+      }
+
+      let updatedViewports = [];
+      try {
+        updatedViewports = hangingProtocolService.getViewportsRequireUpdate(
+          activeViewportId,
+          target.displaySetInstanceUID,
+          isHangingProtocolLayout
+        );
+      } catch (error) {
+        console.warn(error);
+      }
+
+      if (updatedViewports.length) {
+        commandsManager.run('setDisplaySetsForViewports', { viewportsToUpdate: updatedViewports });
+        setTimeout(() => actions.scrollActiveThumbnailIntoView(), 0);
+      }
+    },
+
     launchDefaultMode: ({ study, workflows = [], defaultWorkflow, workflowId }) => {
       const workflow = workflowId
         ? workflows.find(w => w.id === workflowId)
@@ -924,6 +1172,8 @@ const commandsModule = ({
     clearMeasurements: actions.clearMeasurements,
     displayNotification: actions.displayNotification,
     setHangingProtocol: actions.setHangingProtocol,
+    showPatientMammography: actions.showPatientMammography,
+    showPatientStudy: actions.showPatientStudy,
     toggleHangingProtocol: actions.toggleHangingProtocol,
     navigateHistory: actions.navigateHistory,
     nextStage: {
@@ -946,6 +1196,14 @@ const commandsModule = ({
       commandFn: actions.launchDefaultMode,
       context: 'WORKLIST',
     },
+    loadLocalDicomFiles: actions.loadLocalDicomFiles,
+    openLocalDicomFiles: actions.openLocalDicomFiles,
+    openLocalDicomFolder: actions.openLocalDicomFolder,
+    toggleViewerFullscreen: actions.toggleViewerFullscreen,
+    togglePatientInfo: actions.togglePatientInfo,
+    firstSeries: actions.firstSeries,
+    lastSeries: actions.lastSeries,
+    jumpViewportDisplaySet: actions.jumpViewportDisplaySet,
   };
 
   return {

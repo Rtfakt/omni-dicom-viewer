@@ -79,6 +79,7 @@ function createDicomLocalApi(dicomLocalConfig) {
                 description: firstInstance.StudyDescription,
                 mrn: firstInstance.PatientID,
                 patientName: utils.formatPN(firstInstance.PatientName),
+                patientBirthDate: firstInstance.PatientBirthDate,
                 studyInstanceUid: firstInstance.StudyInstanceUID,
                 time: firstInstance.StudyTime,
                 //
@@ -254,17 +255,22 @@ function createDicomLocalApi(dicomLocalConfig) {
           ? StudyInstanceUIDs
           : [StudyInstanceUIDs];
 
-      // Put SRs at the end of series list to make sure images are loaded first
-      let isStudyInCache = false;
-      StudyInstanceUIDsAsArray.forEach(StudyInstanceUID => {
-        const study = DicomMetadataStore.getStudy(StudyInstanceUID);
-        if (study) {
-          study.series = study.series.sort(customSort);
-          isStudyInCache = true;
+      // Only UIDs already in the local cache can be opened. Drop empty values
+      // such as the string "undefined", which otherwise become a study entry
+      // without StudyInstanceUID and crash hanging-protocol matching.
+      const cachedStudyInstanceUIDs = StudyInstanceUIDsAsArray.filter(StudyInstanceUID => {
+        if (!StudyInstanceUID || StudyInstanceUID === 'undefined') {
+          return false;
         }
+        const study = DicomMetadataStore.getStudy(StudyInstanceUID);
+        if (!study) {
+          return false;
+        }
+        study.series = study.series.sort(customSort);
+        return true;
       });
 
-      return isStudyInCache ? StudyInstanceUIDsAsArray : [];
+      return cachedStudyInstanceUIDs;
     },
   };
   return IWebApiDataSource.create(implementation);

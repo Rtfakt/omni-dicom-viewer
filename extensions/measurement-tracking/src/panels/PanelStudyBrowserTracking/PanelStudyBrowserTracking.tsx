@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { useSystem } from '@ohif/core';
+import { useTranslation } from 'react-i18next';
 import { thumbnailNoImageModalities } from '@ohif/core/src/utils/thumbnailNoImageModalities';
 import PanelStudyBrowser from '@ohif/extension-default/src/Panels/StudyBrowser/PanelStudyBrowser';
 import { UntrackSeriesModal } from './untrackSeriesModal';
@@ -16,6 +17,7 @@ export default function PanelStudyBrowserTracking({
   dataSource,
 }) {
   const { servicesManager } = useSystem();
+  const { t } = useTranslation('MeasurementTable');
   const { displaySetService, uiModalService, measurementService, viewportGridService } =
     servicesManager.services;
   const [trackedMeasurements, sendTrackedMeasurementsEvent] = useTrackedMeasurements();
@@ -59,11 +61,11 @@ export default function PanelStudyBrowserTracking({
     };
 
     uiModalService.show({
-      title: 'Untrack Series',
+      title: t('Untrack Series'),
       content: UntrackSeriesModal,
       contentProps: {
         onConfirm,
-        message: 'Are you sure you want to untrack this series?',
+        message: t('Are you sure you want to untrack this series?'),
       },
     });
   };

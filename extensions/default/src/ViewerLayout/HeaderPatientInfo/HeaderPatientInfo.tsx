@@ -90,7 +90,11 @@ function HeaderPatientInfo() {
     return null;
   }
 
-  return <PatientInfo showPatientInfo={showPatientInfo} />;
+  return (
+    <div className="[.ohif-hide-patient-info_&]:hidden">
+      <PatientInfo showPatientInfo={showPatientInfo} />
+    </div>
+  );
 }
 
 export default HeaderPatientInfo;

@@ -1,5 +1,6 @@
 import * as React from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
+import { useTranslation } from 'react-i18next';
 import { DataTable } from '../../DataTable';
 import type { ColumnMeta } from '../../DataTable/types';
 import { Icons } from '../../Icons';
@@ -9,6 +10,15 @@ import { tokenizeModalities } from '../utils/tokenizeModalities';
 import { formatDICOMDate } from '../../../utils/formatDICOMDate';
 import { formatDICOMTime } from '../../../utils/formatDICOMTime';
 import { parseStudyDateTimestamp } from '../../../utils/parseStudyDateTimestamp';
+
+function DescriptionCell({ description }: { description: string }) {
+  const { t } = useTranslation('StudyList');
+  return (
+    <div className={!description ? 'text-muted-foreground/40' : ''}>
+      {description || t('No Description')}
+    </div>
+  );
+}
 
 // Column ID constants - shared across the codebase
 export const COLUMN_IDS = {
@@ -67,6 +77,20 @@ export const defaultColumns: ColumnDef<StudyRow, unknown>[] = [
     },
     header: ({ column }) => <DataTable.ColumnHeader column={column} />,
     cell: ({ row }) => <div className="truncate">{row.getValue(COLUMN_IDS.PATIENT)}</div>,
+    sortingFn: (a, b, columnId) => {
+      const left = String(a.getValue(columnId) ?? '').trim();
+      const right = String(b.getValue(columnId) ?? '').trim();
+      if (!left && !right) {
+        return 0;
+      }
+      if (!left) {
+        return 1;
+      }
+      if (!right) {
+        return -1;
+      }
+      return left.localeCompare(right, 'ru', { sensitivity: 'base', numeric: true });
+    },
     meta: {
       label: 'Patient',
       headerClassName: 'min-w-[165px]',
@@ -183,11 +207,7 @@ export const defaultColumns: ColumnDef<StudyRow, unknown>[] = [
     header: ({ column }) => <DataTable.ColumnHeader column={column} />,
     cell: ({ row }) => {
       const description = row.getValue(COLUMN_IDS.DESCRIPTION) as string;
-      return (
-        <div className={!description ? 'text-muted-foreground/40' : ''}>
-          {description || 'No Description'}
-        </div>
-      );
+      return <DescriptionCell description={description} />;
     },
     meta: {
       label: 'Description',

@@ -11,7 +11,7 @@ import { type TabsProps } from '@ohif/core/src/utils/createStudyBrowserTabs';
 import { thumbnailNoImageModalities } from '@ohif/core/src/utils/thumbnailNoImageModalities';
 import { resolveThumbnailDetails } from './resolveThumbnailDetails';
 
-const { sortStudyInstances, formatDate, formatTime, createStudyBrowserTabs } = utils;
+const { sortStudyInstances, formatDate, formatTime, formatPN, createStudyBrowserTabs } = utils;
 
 /**
  * Study Browser component that displays and manages studies and their display sets
@@ -172,6 +172,8 @@ function PanelStudyBrowser({
           description: qidoStudy.StudyDescription,
           modalities: qidoStudy.ModalitiesInStudy,
           numInstances: Number(qidoStudy.NumInstances),
+          patientName: formatPN(qidoStudy.PatientName) || '',
+          patientBirthDate: formatDate(qidoStudy.PatientBirthDate) || '',
         };
       });
 
@@ -377,18 +379,28 @@ function PanelStudyBrowser({
 
   const tabs = createStudyBrowserTabs(StudyInstanceUIDs, studyDisplayList, displaySets);
 
-  // TODO: Should not fire this on "close"
-  function _handleStudyClick(StudyInstanceUID) {
-    const shouldCollapseStudy = expandedStudyInstanceUIDs.includes(StudyInstanceUID);
-    const updatedExpandedStudyInstanceUIDs = shouldCollapseStudy
-      ? [...expandedStudyInstanceUIDs.filter(stdyUid => stdyUid !== StudyInstanceUID)]
-      : [...expandedStudyInstanceUIDs, StudyInstanceUID];
+  function _handleStudyExpandedChange(StudyInstanceUID, expanded) {
+    setExpandedStudyInstanceUIDs(current => {
+      const isExpanded = current.includes(StudyInstanceUID);
+      if (expanded === isExpanded) {
+        return current;
+      }
+      return expanded
+        ? [...current, StudyInstanceUID]
+        : current.filter(stdyUid => stdyUid !== StudyInstanceUID);
+    });
+  }
 
-    setExpandedStudyInstanceUIDs(updatedExpandedStudyInstanceUIDs);
-
-    if (!shouldCollapseStudy) {
-      const madeInClient = true;
-      requestDisplaySetCreationForStudy(displaySetService, StudyInstanceUID, madeInClient);
+  // The row selects the patient. Collapse is only the chevron beside the name.
+  async function _handleStudyClick(StudyInstanceUID) {
+    const madeInClient = true;
+    try {
+      await requestDisplaySetCreationForStudy(displaySetService, StudyInstanceUID, madeInClient);
+      const profile = customizationService.getCustomization('ai.modalityProfile');
+      const command = profile === 'mammo' ? 'showPatientMammography' : 'showPatientStudy';
+      await commandsManager.runAsync(command, { StudyInstanceUID });
+    } catch (error) {
+      console.error(error);
     }
   }
 
@@ -455,6 +467,7 @@ function PanelStudyBrowser({
         activeTabName={activeTabName}
         expandedStudyInstanceUIDs={expandedStudyInstanceUIDs}
         onClickStudy={_handleStudyClick}
+        onStudyExpandedChange={_handleStudyExpandedChange}
         onClickTab={clickedTabName => {
           setActiveTabName(clickedTabName);
         }}
@@ -497,6 +510,7 @@ function _mapDataSourceStudies(studies) {
       ModalitiesInStudy: study.modalities,
       PatientID: study.mrn,
       PatientName: study.patientName,
+      PatientBirthDate: study.patientBirthDate,
       StudyInstanceUID: study.studyInstanceUid,
       StudyTime: study.time,
     };

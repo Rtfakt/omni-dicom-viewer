@@ -3,6 +3,7 @@ import dcmjs from 'dcmjs';
 import pubSubServiceInterface from '../_shared/pubSubServiceInterface';
 import createStudyMetadata from './createStudyMetadata';
 import addProxyFields from '../../utils/addProxyFields';
+import { repairWindows1251Metadata } from '../../utils/repairWindows1251';
 
 const EVENTS = {
   STUDY_ADDED: 'event::dicomMetadataStore:studyAdded',
@@ -193,6 +194,8 @@ const BaseImplementation = {
       naturalizedDataset = dicomJSONDataset;
     }
 
+    repairWindows1251Metadata(naturalizedDataset);
+
     const { StudyInstanceUID, NumberOfFrames: numberOfFrames } = naturalizedDataset;
 
     let study = _model.studies.find(study => study.StudyInstanceUID === StudyInstanceUID);
@@ -208,6 +211,8 @@ const BaseImplementation = {
     study.addInstanceToSeries(naturalizedDataset);
   },
   addInstances(instances, madeInClient = false) {
+    instances.forEach(instance => repairWindows1251Metadata(instance));
+
     const { StudyInstanceUID, SeriesInstanceUID, NumberOfFrames } = instances[0];
     // For multiframe images (NumberOfFrames > 1), wrap each instance with a metadata proxy
     // to enable fallback access for key image plane fields. This allows fields like
@@ -254,6 +259,8 @@ const BaseImplementation = {
       return;
     }
 
+    seriesSummaryMetadata.forEach(series => repairWindows1251Metadata(series));
+
     const { StudyInstanceUID } = seriesSummaryMetadata[0];
     let study = _getStudy(StudyInstanceUID);
     if (!study) {
@@ -282,6 +289,7 @@ const BaseImplementation = {
     });
   },
   addStudy(study) {
+    repairWindows1251Metadata(study);
     const { StudyInstanceUID } = study;
 
     const existingStudy = _model.studies.find(study => study.StudyInstanceUID === StudyInstanceUID);

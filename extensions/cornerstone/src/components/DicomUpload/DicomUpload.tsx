@@ -3,10 +3,11 @@ import { ReactElement } from 'react';
 import Dropzone from 'react-dropzone';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
+import { useSystem } from '@ohif/core';
 import DicomFileUploader from '../../utils/DicomFileUploader';
+import { bindDirectoryFileInput } from '../../utils/pickLocalDicomFiles';
 import DicomUploadProgress from './DicomUploadProgress';
 import { Button } from '@ohif/ui-next';
-// Removed dashed border CSS; using simple 1px solid border with muted foreground color
 
 type DicomUploadProps = {
   dataSource;
@@ -18,11 +19,43 @@ function DicomUpload({ dataSource, onComplete, onStarted }: DicomUploadProps): R
   const baseClassNames =
     'min-h-[375px] flex flex-col bg-background select-none rounded-lg overflow-hidden';
   const [dicomFileUploaderArr, setDicomFileUploaderArr] = useState([]);
+  const { servicesManager } = useSystem();
+  const { uiNotificationService } = servicesManager.services;
 
-  const onDrop = useCallback(async acceptedFiles => {
-    onStarted();
-    setDicomFileUploaderArr(acceptedFiles.map(file => new DicomFileUploader(file, dataSource)));
-  }, []);
+  const onDrop = useCallback(
+    async acceptedFiles => {
+      if (!acceptedFiles?.length) {
+        return;
+      }
+      onStarted();
+      setDicomFileUploaderArr(acceptedFiles.map(file => new DicomFileUploader(file, dataSource)));
+    },
+    [dataSource, onStarted]
+  );
+
+  const notifyEmptyFolder = () => {
+    uiNotificationService.show({
+      title: 'Local files',
+      message: 'No files were found in the selected folder.',
+      type: 'error',
+    });
+  };
+
+  const handleFilesInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    event.target.value = '';
+    onDrop(files);
+  };
+
+  const handleFolderInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    event.target.value = '';
+    if (!files.length) {
+      notifyEmptyFolder();
+      return;
+    }
+    onDrop(files);
+  };
 
   const getDropZoneComponent = (): ReactElement => {
     return (
@@ -39,50 +72,46 @@ function DicomUpload({ dataSource, onComplete, onStarted }: DicomUploadProps): R
             style={{ borderColor: 'hsl(var(--muted-foreground) / 0.25)' }}
           >
             <div className="flex gap-2">
-              <Dropzone
-                onDrop={onDrop}
-                noDrag
+              <Button
+                asChild
+                variant="default"
+                size="lg"
               >
-                {({ getRootProps, getInputProps }) => (
-                  <div {...getRootProps()}>
-                    <Button
-                      variant="default"
-                      size="lg"
-                      disabled={false}
-                      onClick={() => {}}
-                    >
-                      {'Add files'}
-                      <input
-                        {...getInputProps()}
-                        style={{ display: 'none' }}
-                      />
-                    </Button>
-                  </div>
-                )}
-              </Dropzone>
-              <Dropzone
-                onDrop={onDrop}
-                noDrag
+                <label
+                  className="cursor-pointer"
+                  onClick={event => event.stopPropagation()}
+                >
+                  {'Add files'}
+                  <input
+                    type="file"
+                    multiple
+                    accept="*/*"
+                    className="sr-only"
+                    tabIndex={-1}
+                    onChange={handleFilesInputChange}
+                  />
+                </label>
+              </Button>
+              <Button
+                asChild
+                variant="secondary"
+                size="lg"
               >
-                {({ getRootProps, getInputProps }) => (
-                  <div {...getRootProps()}>
-                    <Button
-                      variant="secondary"
-                      size="lg"
-                      disabled={false}
-                      onClick={() => {}}
-                    >
-                      {'Add folder'}
-                      <input
-                        {...getInputProps()}
-                        webkitdirectory="true"
-                        mozdirectory="true"
-                        style={{ display: 'none' }}
-                      />
-                    </Button>
-                  </div>
-                )}
-              </Dropzone>
+                <label
+                  className="cursor-pointer"
+                  onClick={event => event.stopPropagation()}
+                >
+                  {'Add folder'}
+                  <input
+                    ref={bindDirectoryFileInput}
+                    type="file"
+                    multiple
+                    className="sr-only"
+                    tabIndex={-1}
+                    onChange={handleFolderInputChange}
+                  />
+                </label>
+              </Button>
             </div>
             <div className="text-foreground pt-6 text-base">or drag images or folders here</div>
             <div className="text-muted-foreground pt-1 text-base">(DICOM files supported)</div>

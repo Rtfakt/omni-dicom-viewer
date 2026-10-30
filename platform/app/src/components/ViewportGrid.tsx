@@ -4,6 +4,7 @@ import { ViewportGrid, ViewportPane } from '@ohif/ui-next';
 import { useViewportGrid } from '@ohif/ui-next';
 import EmptyViewport from './EmptyViewport';
 import { useAppConfig } from '@state';
+import i18n from 'i18next';
 
 function ViewerViewportGrid(props: withAppTypes) {
   const { servicesManager, viewportComponents = [], dataSource, commandsManager } = props;
@@ -112,9 +113,10 @@ function ViewerViewportGrid(props: withAppTypes) {
       } catch (error) {
         console.warn(error);
         uiNotificationService.show({
-          title: 'Drag and Drop',
-          message:
-            'The selected display sets could not be added to the viewport due to a mismatch in the Hanging Protocol rules.',
+          title: i18n.t('Common:Drag and Drop'),
+          message: i18n.t(
+            'Common:The selected display sets could not be added to the viewport due to a mismatch in the Hanging Protocol rules.'
+          ),
           type: 'error',
           duration: 3000,
         });
@@ -339,8 +341,10 @@ function _getViewportComponent(displaySets, viewportComponents, uiNotificationSe
 
   console.log("Can't show displaySet", SOPClassHandlerId, displaySets[0]);
   uiNotificationService.show({
-    title: 'Viewport Not Supported Yet',
-    message: `Cannot display SOPClassUID of ${displaySets[0].SOPClassUID} yet`,
+    title: i18n.t('Common:Viewport Not Supported Yet'),
+    message: i18n.t('Common:Cannot display SOPClassUID of {{sopClassUID}} yet', {
+      sopClassUID: displaySets[0].SOPClassUID,
+    }),
     type: 'error',
   });
 

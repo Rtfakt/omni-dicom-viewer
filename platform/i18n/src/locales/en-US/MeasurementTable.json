@@ -24,5 +24,19 @@
   "Measurements cannot span across multiple studies. Do you want to save your tracked measurements?": "Measurements cannot span across multiple studies. Do you want to save your tracked measurements?",
   "Do you want to continue tracking measurements for this study?": "Do you want to continue tracking measurements for this study?",
   "Do you want to open this Segmentation?": "Do you want to open this Segmentation?",
-  "There are unsaved measurements. Do you want to save it?": "There are unsaved measurements. Do you want to save it?"
+  "There are unsaved measurements. Do you want to save it?": "There are unsaved measurements. Do you want to save it?",
+  "Untrack Study": "Untrack Study",
+  "Untrack Series": "Untrack Series",
+  "Untrack": "Untrack",
+  "Are you sure you want to untrack study and delete all measurements?": "Are you sure you want to untrack study and delete all measurements?",
+  "Are you sure you want to untrack this series?": "Are you sure you want to untrack this series?",
+  "This action cannot be undone and will delete all your existing measurements.": "This action cannot be undone and will delete all your existing measurements.",
+  "Create new report": "Create new report",
+  "Add to existing report": "Add to existing report",
+  "Discard": "Discard",
+  "No, discard previously tracked series & measurements": "No, discard previously tracked series & measurements",
+  "No, discard existing": "No, discard existing",
+  "Yes": "$t(Common:Yes)",
+  "No": "$t(Common:No)",
+  "Cancel": "$t(Common:Cancel)"
 }

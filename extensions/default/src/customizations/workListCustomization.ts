@@ -4,7 +4,8 @@ import { StudyList } from '@ohif/ui-next';
  * Default customization values for the WorkList study-list route.
  *
  * - `workList.variant`: `'default' | 'legacy'` (default: `'default'`)
- *   Selects which study-list route is mounted at `/`.
+ *   Selects which study-list route is mounted at `/worklist` (or `/` when the
+ *   empty local viewer start is not available).
  *   - `'default'`: the new ui-next WorkList.
  *   - `'legacy'`: the pre-3.13 WorkList (now `LegacyWorkList`). Useful as an
  *     opt-out while integrators migrate to the new study list.

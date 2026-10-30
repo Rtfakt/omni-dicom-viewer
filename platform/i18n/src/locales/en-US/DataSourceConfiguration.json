@@ -20,5 +20,9 @@
   "Select Data set": "Select a data Set",
   "Select DICOM store": "Select a DICOM store",
   "Select Location": "Select a location",
-  "Select Project": "Select a project"
+  "Select Project": "Select a project",
+  "Data Source Connection Error": "Data Source Connection Error",
+  "Please ensure the following data source is configured correctly or is running:": "Please ensure the following data source is configured correctly or is running:",
+  "Error:": "Error:",
+  "Retry": "Retry"
 }

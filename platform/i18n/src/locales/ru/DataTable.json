@@ -1,0 +1,11 @@
+{
+  "No results.": "Нет результатов.",
+  "Not enough room to display this column": "Недостаточно места для отображения этой колонки",
+  "View": "Вид",
+  "rangeOfTotal": "{{start}}–{{end}} из {{total}}",
+  "perPage": "{{count}} на странице",
+  "Rows per page": "Строк на странице",
+  "Previous page": "Предыдущая страница",
+  "Next page": "Следующая страница",
+  "Sort {{column}}": "Сортировать {{column}}"
+}

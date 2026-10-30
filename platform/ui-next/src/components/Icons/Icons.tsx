@@ -35,6 +35,9 @@ import MultiplePatients from './Sources/MultiplePatients';
 import NavigationPanelReveal from './Sources/NavigationPanelReveal';
 import OHIFLogo from './Sources/OHIFLogo';
 import OHIFLogoHorizontal from './Sources/OHIFLogoHorizontal';
+import OmniLogo from './Sources/OmniLogo';
+import OmniLogoHorizontal from './Sources/OmniLogoHorizontal';
+import OmniMark from './Sources/OmniMark';
 import Patient from './Sources/Patient';
 import PatientStudyList from './Sources/PatientStudyList';
 import Pin from './Sources/Pin';
@@ -72,6 +75,10 @@ import Trash from './Sources/Trash';
 import ViewportViews from './Sources/ViewportViews';
 import Sorting from './Sources/Sorting';
 import Upload from './Sources/Upload';
+import FolderOpen from './Sources/FolderOpen';
+import MammoCC from './Sources/MammoCC';
+import MammoML from './Sources/MammoML';
+import MammoCCML from './Sources/MammoCCML';
 import LaunchArrow from './Sources/LaunchArrow';
 import LaunchInfo from './Sources/LaunchInfo';
 import GroupLayers from './Sources/GroupLayers';
@@ -230,6 +237,7 @@ import MRT2Brain from '../../../assets/images/MR-T2-Brain.png';
 import VolumeRendering from '../../../assets/images/VolumeRendering.png';
 import ExternalLink from './Sources/ExternalLink';
 import OHIFLogoColorDarkBackground from './Sources/OHIFLogoColorDarkBackground';
+import OmniLogoColorDarkBackground from './Sources/OmniLogoColorDarkBackground';
 import Magnifier from './Sources/Magnifier';
 import LoadingOHIFMark from './Sources/LoadingOHIFMark';
 import ArrowLeftBold from './Sources/ArrowLeftBold';
@@ -483,6 +491,10 @@ export const Icons = {
   LaunchArrow,
   LaunchInfo,
   Upload,
+  FolderOpen,
+  MammoCC,
+  MammoML,
+  MammoCCML,
   Actions,
   Add,
   Cancel,
@@ -519,6 +531,9 @@ export const Icons = {
   NavigationPanelReveal,
   OHIFLogo,
   OHIFLogoHorizontal,
+  OmniLogo,
+  OmniLogoHorizontal,
+  OmniMark,
   Patient,
   PatientStudyList,
   Pin,
@@ -635,6 +650,7 @@ export const Icons = {
   ToolExpand,
   ExternalLink,
   OHIFLogoColorDarkBackground,
+  OmniLogoColorDarkBackground,
   Magnifier,
   Pencil,
   WindowLevelAdvanced,
@@ -667,8 +683,11 @@ export const Icons = {
   'loading-ohif-mark': (props: IconProps) => LoadingOHIFMark(props),
   magnifier: (props: IconProps) => Magnifier(props),
   'status-alert-warning': (props: IconProps) => StatusWarning(props),
-  'logo-dark-background': (props: IconProps) => OHIFLogoColorDarkBackground(props),
-  'ohif-logo-horizontal': (props: IconProps) => OHIFLogoHorizontal(props),
+  'logo-dark-background': (props: IconProps) => OmniLogoColorDarkBackground(props),
+  'ohif-logo-horizontal': (props: IconProps) => OmniLogoHorizontal(props),
+  'omni-logo': (props: IconProps) => OmniLogo(props),
+  'omni-logo-horizontal': (props: IconProps) => OmniLogoHorizontal(props),
+  'omni-mark': (props: IconProps) => OmniMark(props),
   'external-link': (props: IconProps) => ExternalLink(props),
   'checkbox-checked': (props: IconProps) => CheckBoxChecked(props),
   'checkbox-unchecked': (props: IconProps) => CheckBoxUnchecked(props),
@@ -728,6 +747,11 @@ export const Icons = {
   'tool-crosshair-checked': (props: IconProps) => ToolCrosshairChecked(props),
   'dicom-tag-browser': (props: IconProps) => ToolDicomTagBrowser(props),
   'tool-flip-horizontal': (props: IconProps) => ToolFlipHorizontal(props),
+  'tool-flip-vertical': (props: IconProps) =>
+    ToolFlipHorizontal({
+      ...props,
+      style: { ...props.style, transform: 'rotate(90deg)' },
+    }),
   'tool-freehand-polygon': (props: IconProps) => ToolFreehandPolygon(props),
   'tool-freehand-roi': (props: IconProps) => ToolFreehandRoi(props),
   'icon-tool-freehand-roi': (props: IconProps) => ToolFreehandRoi(props),
@@ -749,6 +773,11 @@ export const Icons = {
   'tool-referenceLines': (props: IconProps) => ToolReferenceLines(props),
   'tool-reset': (props: IconProps) => ToolReset(props),
   'tool-rotate-right': (props: IconProps) => ToolRotateRight(props),
+  'tool-rotate-left': (props: IconProps) =>
+    ToolRotateRight({
+      ...props,
+      style: { ...props.style, transform: 'scaleX(-1)' },
+    }),
   'icon-tool-sculptor': (props: IconProps) => ToolSculptor(props),
   'tool-seg-brush': (props: IconProps) => ToolSegBrush(props),
   'tool-seg-eraser': (props: IconProps) => ToolSegEraser(props),

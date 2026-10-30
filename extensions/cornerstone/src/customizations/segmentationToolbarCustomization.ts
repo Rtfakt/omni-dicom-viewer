@@ -786,8 +786,8 @@ const segmentationToolbarButtons: Button[] = [
     uiType: 'ohif.toolButton',
     props: {
       icon: 'actions-simplify',
-      label: 'Simplify Contours',
-      tooltip: 'Simplify Contours',
+      label: i18n.t('Buttons:Simplify Contours'),
+      tooltip: i18n.t('Buttons:Simplify Contours'),
       commands: ['toggleActiveSegmentationUtility'],
       evaluate: [
         {
@@ -802,8 +802,8 @@ const segmentationToolbarButtons: Button[] = [
     uiType: 'ohif.toolButton',
     props: {
       icon: 'actions-smooth',
-      label: 'Smooth Contours',
-      tooltip: 'Smooth Contours',
+      label: i18n.t('Buttons:Smooth Contours'),
+      tooltip: i18n.t('Buttons:Smooth Contours'),
       commands: ['toggleActiveSegmentationUtility'],
       evaluate: [
         {
@@ -818,8 +818,8 @@ const segmentationToolbarButtons: Button[] = [
     uiType: 'ohif.toolButton',
     props: {
       icon: 'actions-combine',
-      label: 'Combine Contours',
-      tooltip: 'Combine Contours',
+      label: i18n.t('Buttons:Combine Contours'),
+      tooltip: i18n.t('Buttons:Combine Contours'),
       commands: ['toggleActiveSegmentationUtility'],
       evaluate: [
         {

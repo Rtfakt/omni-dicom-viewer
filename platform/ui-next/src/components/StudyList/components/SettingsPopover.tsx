@@ -10,6 +10,7 @@ import {
 } from '../../Select';
 import { Label } from '../../Label';
 import { Button } from '../../Button';
+import { useTranslation } from 'react-i18next';
 import { useWorkflows } from './WorkflowsProvider';
 
 /** Context to allow subcomponents to close the popover */
@@ -122,6 +123,7 @@ function SettingsPopoverContent({ children }: ContentProps) {
 function Workflow() {
   const { close } = useSettingsPopoverContext();
   const { workflows, defaultWorkflowId, setDefaultWorkflowId } = useWorkflows();
+  const { t } = useTranslation('StudyList');
   const selectId = React.useId();
   const NO_DEFAULT_VALUE = '__NO_DEFAULT__';
 
@@ -131,7 +133,7 @@ function Workflow() {
         htmlFor={selectId}
         className="whitespace-nowrap"
       >
-        Default Workflow
+        {t('Default Workflow')}
       </Label>
       <div className="min-w-0 flex-1">
         <Select
@@ -149,7 +151,7 @@ function Workflow() {
             id={selectId}
             className="w-full"
           >
-            <SelectValue placeholder="Select Workflow" />
+            <SelectValue placeholder={t('Select Workflow')} />
           </SelectTrigger>
           {/* Keep stopPropagation so the Select's portal doesn't trigger outside interactions on the Popover */}
           <SelectContent onPointerDown={e => e.stopPropagation()}>
@@ -162,7 +164,7 @@ function Workflow() {
               </SelectItem>
             ))}
             <SelectSeparator />
-            <SelectItem value={NO_DEFAULT_VALUE}>No Default</SelectItem>
+            <SelectItem value={NO_DEFAULT_VALUE}>{t('No Default')}</SelectItem>
           </SelectContent>
         </Select>
       </div>

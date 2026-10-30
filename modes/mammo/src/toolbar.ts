@@ -1,0 +1,20 @@
+/** Classic primary row without 3D tools (TrackballRotate / Crosshairs / MPR / Volume). */
+export const MAMMO_PRIMARY_TOOLBAR = [
+  'OpenLocal',
+  'Capture',
+  'StackScroll',
+  'WindowLevel',
+  'Pan',
+  'Zoom',
+  'MeasurementTools',
+  'Layout',
+  'MammoCCML',
+  'MammoCC',
+  'MammoML',
+  'ImageSliceSync',
+  'ImageOverlayViewer',
+  'RotateTools',
+  'Cine',
+  'Reset',
+  'FullScreen',
+];

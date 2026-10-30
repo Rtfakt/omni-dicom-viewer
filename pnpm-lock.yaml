@@ -945,6 +945,182 @@ importers:
         specifier: 5.10.0
         version: 5.10.0
 
+  extensions/ai:
+    dependencies:
+      '@babel/runtime':
+        specifier: 7.29.7
+        version: 7.29.7
+      '@ohif/core':
+        specifier: workspace:*
+        version: link:../../platform/core
+      '@ohif/i18n':
+        specifier: workspace:*
+        version: link:../../platform/i18n
+      '@ohif/ui-next':
+        specifier: workspace:*
+        version: link:../../platform/ui-next
+      i18next:
+        specifier: 17.3.1
+        version: 17.3.1
+      prop-types:
+        specifier: 15.8.1
+        version: 15.8.1
+      react:
+        specifier: 18.3.1
+        version: 18.3.1
+      react-dom:
+        specifier: 18.3.1
+        version: 18.3.1(react@18.3.1)
+      react-i18next:
+        specifier: 12.3.1
+        version: 12.3.1(i18next@17.3.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+    devDependencies:
+      '@babel/core':
+        specifier: 7.29.7
+        version: 7.29.7(supports-color@8.1.1)
+      '@babel/plugin-syntax-dynamic-import':
+        specifier: 7.8.3
+        version: 7.8.3(@babel/core@7.29.7)
+      '@babel/plugin-transform-arrow-functions':
+        specifier: 7.29.7
+        version: 7.29.7(@babel/core@7.29.7)
+      '@babel/plugin-transform-class-properties':
+        specifier: 7.29.7
+        version: 7.29.7(@babel/core@7.29.7)
+      '@babel/plugin-transform-object-rest-spread':
+        specifier: 7.29.7
+        version: 7.29.7(@babel/core@7.29.7)
+      '@babel/plugin-transform-private-methods':
+        specifier: 7.29.7
+        version: 7.29.7(@babel/core@7.29.7)
+      '@babel/plugin-transform-private-property-in-object':
+        specifier: 7.29.7
+        version: 7.29.7(@babel/core@7.29.7)
+      '@babel/plugin-transform-regenerator':
+        specifier: 7.29.7
+        version: 7.29.7(@babel/core@7.29.7)
+      '@babel/plugin-transform-runtime':
+        specifier: 7.29.7
+        version: 7.29.7(@babel/core@7.29.7)
+      '@babel/plugin-transform-typescript':
+        specifier: 7.29.7
+        version: 7.29.7(@babel/core@7.29.7)
+      '@babel/preset-env':
+        specifier: 7.29.7
+        version: 7.29.7(@babel/core@7.29.7)
+      '@babel/preset-react':
+        specifier: 7.29.7
+        version: 7.29.7(@babel/core@7.29.7)
+      '@babel/preset-typescript':
+        specifier: 7.29.7
+        version: 7.29.7(@babel/core@7.29.7)
+      '@svgr/webpack':
+        specifier: 8.1.0
+        version: 8.1.0(supports-color@8.1.1)(typescript@5.5.4)
+      babel-loader:
+        specifier: 8.4.1
+        version: 8.4.1(@babel/core@7.29.7)(webpack@5.105.0(@swc/core@1.15.13(@swc/helpers@0.5.21)))
+      cross-env:
+        specifier: 7.0.3
+        version: 7.0.3
+      dotenv:
+        specifier: 8.6.0
+        version: 8.6.0
+      webpack-merge:
+        specifier: 5.10.0
+        version: 5.10.0
+
+  modes/ai:
+    dependencies:
+      '@babel/runtime':
+        specifier: 7.29.7
+        version: 7.29.7
+      '@ohif/core':
+        specifier: workspace:*
+        version: link:../../platform/core
+      '@ohif/extension-ai':
+        specifier: workspace:*
+        version: link:../../extensions/ai
+      '@ohif/extension-cornerstone':
+        specifier: workspace:*
+        version: link:../../extensions/cornerstone
+      '@ohif/extension-cornerstone-dicom-rt':
+        specifier: workspace:*
+        version: link:../../extensions/cornerstone-dicom-rt
+      '@ohif/extension-cornerstone-dicom-seg':
+        specifier: workspace:*
+        version: link:../../extensions/cornerstone-dicom-seg
+      '@ohif/extension-cornerstone-dicom-sr':
+        specifier: workspace:*
+        version: link:../../extensions/cornerstone-dicom-sr
+      '@ohif/extension-default':
+        specifier: workspace:*
+        version: link:../../extensions/default
+      '@ohif/extension-dicom-pdf':
+        specifier: workspace:*
+        version: link:../../extensions/dicom-pdf
+      '@ohif/extension-dicom-video':
+        specifier: workspace:*
+        version: link:../../extensions/dicom-video
+      '@ohif/mode-basic':
+        specifier: workspace:*
+        version: link:../basic
+      i18next:
+        specifier: 17.3.1
+        version: 17.3.1
+    devDependencies:
+      '@babel/core':
+        specifier: 7.29.7
+        version: 7.29.7(supports-color@8.1.1)
+      '@babel/plugin-syntax-dynamic-import':
+        specifier: 7.8.3
+        version: 7.8.3(@babel/core@7.29.7)
+      '@babel/plugin-transform-arrow-functions':
+        specifier: 7.29.7
+        version: 7.29.7(@babel/core@7.29.7)
+      '@babel/plugin-transform-class-properties':
+        specifier: 7.29.7
+        version: 7.29.7(@babel/core@7.29.7)
+      '@babel/plugin-transform-object-rest-spread':
+        specifier: 7.29.7
+        version: 7.29.7(@babel/core@7.29.7)
+      '@babel/plugin-transform-private-methods':
+        specifier: 7.29.7
+        version: 7.29.7(@babel/core@7.29.7)
+      '@babel/plugin-transform-regenerator':
+        specifier: 7.29.7
+        version: 7.29.7(@babel/core@7.29.7)
+      '@babel/plugin-transform-runtime':
+        specifier: 7.29.7
+        version: 7.29.7(@babel/core@7.29.7)
+      '@babel/plugin-transform-typescript':
+        specifier: 7.29.7
+        version: 7.29.7(@babel/core@7.29.7)
+      '@babel/preset-env':
+        specifier: 7.29.7
+        version: 7.29.7(@babel/core@7.29.7)
+      '@babel/preset-react':
+        specifier: 7.29.7
+        version: 7.29.7(@babel/core@7.29.7)
+      '@babel/preset-typescript':
+        specifier: 7.29.7
+        version: 7.29.7(@babel/core@7.29.7)
+      '@svgr/webpack':
+        specifier: 8.1.0
+        version: 8.1.0(typescript@5.5.4)
+      babel-loader:
+        specifier: 8.4.1
+        version: 8.4.1(@babel/core@7.29.7)(webpack@5.105.0(@swc/core@1.15.13(@swc/helpers@0.5.21)))
+      cross-env:
+        specifier: 7.0.3
+        version: 7.0.3
+      dotenv:
+        specifier: 8.6.0
+        version: 8.6.0
+      webpack-merge:
+        specifier: 5.10.0
+        version: 5.10.0
+
   modes/basic:
     dependencies:
       '@babel/runtime':
@@ -1067,6 +1243,9 @@ importers:
       '@ohif/core':
         specifier: workspace:*
         version: link:../../platform/core
+      '@ohif/extension-ai':
+        specifier: workspace:*
+        version: link:../../extensions/ai
       '@ohif/extension-cornerstone':
         specifier: workspace:*
         version: link:../../extensions/cornerstone

@@ -1,4 +1,4 @@
-import useSessionStorage from './useSessionStorage';
+import useSessionStorage, { persistSessionStorageValue } from './useSessionStorage';
 import useDynamicMaxHeight from './useDynamicMaxHeight';
 
-export { useSessionStorage, useDynamicMaxHeight };
+export { useSessionStorage, persistSessionStorageValue, useDynamicMaxHeight };

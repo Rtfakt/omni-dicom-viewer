@@ -37,6 +37,7 @@
     "@ohif/extension-default": "workspace:*",
     "@ohif/extension-dicom-pdf": "workspace:*",
     "@ohif/extension-dicom-video": "workspace:*",
+    "@ohif/extension-ai": "workspace:*",
     "@ohif/extension-measurement-tracking": "workspace:*",
     "@ohif/mode-basic": "workspace:*"
   },

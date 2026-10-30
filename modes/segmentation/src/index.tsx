@@ -1,4 +1,5 @@
 import { id } from './id';
+import i18n from 'i18next';
 import initToolGroups from './initToolGroups';
 import setUpAutoTabSwitchHandler from './utils/setUpAutoTabSwitchHandler';
 import {
@@ -69,7 +70,7 @@ export const segmentationRoute = {
 export const modeInstance = {
   id,
   routeName: 'segmentation',
-  displayName: 'Segmentation',
+  displayName: i18n.t('Modes:Segmentation'),
   // Toolbar/tool-group composition: which capability packs this mode uses.
   // The mode route seeds these onto the Mode customization scope on enter, so
   // `?customization=` modules extend them through the `mode` phase (e.g. add

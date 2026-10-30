@@ -18,5 +18,17 @@
   "Show": "Показать",
   "Stop": "Стоп",
   "StudyDate": "Дата исследования",
-  "Yes": "Да"
+  "Yes": "Да",
+  "Cancel": "Отмена",
+  "Save": "Сохранить",
+  "localDateFormat": "DD.MM.YYYY",
+  "localTimeFormat": "HH:mm",
+  "Back": "Назад",
+  "Foreground": "Передний план",
+  "SELECT A FOREGROUND": "ВЫБЕРИТЕ ПЕРЕДНИЙ ПЛАН",
+  "SELECT A SEGMENTATION": "ВЫБЕРИТЕ СЕГМЕНТАЦИЮ",
+  "Drag and Drop": "Перетаскивание",
+  "The selected display sets could not be added to the viewport due to a mismatch in the Hanging Protocol rules.": "Выбранные наборы изображений не удалось добавить в окно просмотра из‑за несоответствия правилам hanging protocol.",
+  "Viewport Not Supported Yet": "Окно просмотра пока не поддерживается",
+  "Cannot display SOPClassUID of {{sopClassUID}} yet": "SOPClassUID {{sopClassUID}} пока нельзя отобразить"
 }

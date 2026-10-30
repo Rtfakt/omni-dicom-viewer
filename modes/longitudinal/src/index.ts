@@ -4,14 +4,13 @@ import {
   initToolGroups,
   ohif,
   cornerstone,
-  dicomsr,
-  dicomvideo,
   basicLayout,
   basicRoute,
   extensionDependencies as basicDependencies,
   mode as basicMode,
   modeInstance as basicModeInstance,
 } from '@ohif/mode-basic';
+import { CLASSIC_PRIMARY_TOOLBAR, toolbarSectionsWithPrimary } from './toolbarSections';
 
 export const tracked = {
   measurements: '@ohif/extension-measurement-tracking.panelModule.trackedMeasurements',
@@ -19,10 +18,15 @@ export const tracked = {
   viewport: '@ohif/extension-measurement-tracking.viewportModule.cornerstone-tracked',
 };
 
+export const ai = {
+  workspace: '@ohif/extension-ai.panelModule.aiWorkspace',
+};
+
 export const extensionDependencies = {
   // Can derive the versions at least process.env.from npm_package_version
   ...basicDependencies,
   '@ohif/extension-measurement-tracking': '^3.0.0',
+  '@ohif/extension-ai': '^3.0.0',
 };
 
 export const longitudinalInstance = {
@@ -34,7 +38,8 @@ export const longitudinalInstance = {
     // `leftPanels` / `rightPanels` customizations so `mode` phase
     // blocks and global customizations can modify them.
     leftPanels: [tracked.thumbnailList],
-    rightPanels: [cornerstone.segmentation, tracked.measurements],
+    rightPanels: [ai.workspace, cornerstone.segmentation, tracked.measurements],
+    rightPanelClosed: false,
     viewports: [
       {
         namespace: tracked.viewport,
@@ -55,18 +60,30 @@ export const longitudinalRoute = {
   layoutInstance: longitudinalInstance,
 };
 
+export function onModeEnter(ctx: withAppTypes) {
+  const { customizationService } = ctx.servicesManager.services;
+  customizationService.setCustomizations({
+    'ai.modalityProfile': this.modalityProfile ?? 'classic',
+  });
+  basicModeInstance.onModeEnter.call(this, ctx);
+}
+
 export const modeInstance = {
   ...basicModeInstance,
   // TODO: We're using this as a route segment
   // We should not be.
   id,
   routeName: 'viewer',
-  displayName: i18n.t('Modes:Basic Viewer'),
+  displayName: i18n.t('Modes:Classic'),
+  modalityProfile: 'classic',
+  excludedModalities: ['MG'],
+  toolbarSections: toolbarSectionsWithPrimary(CLASSIC_PRIMARY_TOOLBAR),
   routes: [longitudinalRoute],
   extensions: extensionDependencies,
+  onModeEnter,
 };
 
-const mode = {
+export const mode = {
   ...basicMode,
   id,
   modeInstance,
@@ -74,4 +91,4 @@ const mode = {
 };
 
 export default mode;
-export { initToolGroups };
+export { initToolGroups, CLASSIC_PRIMARY_TOOLBAR, toolbarSectionsWithPrimary };

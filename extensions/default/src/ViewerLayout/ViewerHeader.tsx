@@ -7,6 +7,7 @@ import { useSystem } from '@ohif/core';
 import { Toolbar } from '../Toolbar/Toolbar';
 import { preserveQueryParameters } from '@ohif/app';
 import { Types } from '@ohif/core';
+import HeaderModeSwitcher from './HeaderModeSwitcher';
 
 function ViewerHeader({ appConfig }: withAppTypes<{ appConfig: AppTypes.Config }>) {
   const { servicesManager, extensionManager } = useSystem();
@@ -29,7 +30,7 @@ function ViewerHeader({ appConfig }: withAppTypes<{ appConfig: AppTypes.Config }
     preserveQueryParameters(searchQuery, customizationService);
 
     navigate({
-      pathname: '/',
+      pathname: '/worklist',
       search: decodeURIComponent(searchQuery.toString()),
     });
   };
@@ -62,7 +63,7 @@ function ViewerHeader({ appConfig }: withAppTypes<{ appConfig: AppTypes.Config }
       onClick: () =>
         show({
           content: AboutModal,
-          title: AboutModal?.title ?? t('AboutModal:About OHIF Viewer'),
+          title: AboutModal?.title ?? t('AboutModal:About Omni DICOM Viewer'),
           containerClassName: AboutModal?.containerClassName ?? 'max-w-md',
         }),
     },
@@ -108,6 +109,7 @@ function ViewerHeader({ appConfig }: withAppTypes<{ appConfig: AppTypes.Config }
       isReturnEnabled={!!appConfig.showStudyList}
       onClickReturnButton={onClickReturnButton}
       WhiteLabeling={appConfig.whiteLabeling}
+      LogoAdjacent={<HeaderModeSwitcher />}
       Secondary={<Toolbar buttonSection="secondary" />}
       RightSide={rightSideItems.map((Item, index) => (
         // The list is static per configuration, so the index is a stable key.

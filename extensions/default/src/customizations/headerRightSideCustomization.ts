@@ -9,8 +9,8 @@ import HeaderPatientInfo from '../ViewerLayout/HeaderPatientInfo';
  * removes one — see `hideHeaderUndoRedoCustomization` for that last case.
  *
  * `ViewerHeader` renders each entry as a component, so an item is a normal
- * component that may use hooks (these two use `useSystem()`), and each gets its
- * own separator. An item that renders `null` collapses its slot and separator.
+ * component that may use hooks, and each gets its own separator. An item that
+ * renders `null` collapses its slot and separator.
  */
 export default {
   'ohif.headerRightSide': {

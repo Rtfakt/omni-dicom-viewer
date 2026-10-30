@@ -33,6 +33,7 @@ function ViewerLayout({
 
   const { panelService, hangingProtocolService, customizationService } = servicesManager.services;
   const [showLoadingIndicator, setShowLoadingIndicator] = useState(appConfig.showLoadingIndicator);
+  const displaySetService = servicesManager.services.displaySetService;
 
   const hasPanels = useCallback(
     (side): boolean => !!panelService.getPanels(side).length,
@@ -68,6 +69,30 @@ function ViewerLayout({
   const handleMouseEnter = () => {
     (document.activeElement as HTMLElement)?.blur();
   };
+
+  const handleLocalFilesDrop = useCallback(
+    (event: React.DragEvent<HTMLDivElement>) => {
+      const items = event.dataTransfer?.items;
+      const hasFiles = Array.from(items || []).some(item => item.kind === 'file');
+      if (!hasFiles) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      commandsManager.run('loadLocalDicomFiles', { dataTransfer: event.dataTransfer });
+    },
+    [commandsManager]
+  );
+
+  const handleLocalFilesDragOver = useCallback((event: React.DragEvent<HTMLDivElement>) => {
+    const items = event.dataTransfer?.items;
+    const hasFiles = Array.from(items || []).some(item => item.kind === 'file');
+    if (!hasFiles) {
+      return;
+    }
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'copy';
+  }, []);
 
   const LoadingIndicatorProgress = customizationService.getCustomization(
     'ui.loadingIndicatorProgress'
@@ -116,6 +141,12 @@ function ViewerLayout({
       unsubscribe();
     };
   }, [hangingProtocolService]);
+
+  useEffect(() => {
+    if (!displaySetService.getActiveDisplaySets()?.length) {
+      setShowLoadingIndicator(false);
+    }
+  }, [displaySetService]);
 
   const getViewportComponentData = viewportComponent => {
     const { entry } = getComponent(viewportComponent.namespace);
@@ -186,8 +217,11 @@ function ViewerLayout({
             <ResizablePanel {...resizableViewportGridPanelProps}>
               <div className="flex h-full flex-1 flex-col">
                 <div
+                  data-viewport-sheet-root=""
                   className="relative flex h-full flex-1 items-center justify-center overflow-hidden bg-background"
                   onMouseEnter={handleMouseEnter}
+                  onDragOver={handleLocalFilesDragOver}
+                  onDrop={handleLocalFilesDrop}
                 >
                   <ViewportGridComp
                     servicesManager={servicesManager}

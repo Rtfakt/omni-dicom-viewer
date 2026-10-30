@@ -1,7 +1,9 @@
 import update from 'immutability-helper';
+import i18n from 'i18next';
 import { utils } from '@ohif/core';
 
 import initToolGroups from './initToolGroups';
+import radiantHotkeyBindings from './radiantHotkeyBindings';
 import {
   addActivatePanelTriggers,
   applyToolGroupAdditions,
@@ -318,7 +320,7 @@ export const modeInstance = {
   // Don't hide this by default - see the registration later to hide the basic
   // instance by default.
   hide: false,
-  displayName: 'Non-Longitudinal Basic',
+  displayName: i18n.t('Modes:Non-Longitudinal Basic'),
   // Toolbar/tool-group composition: which capability packs this mode uses,
   // named with `{ $reference }` markers the customization service expands at
   // read time. The mode route seeds these onto the Mode customization scope on
@@ -397,6 +399,7 @@ export const customizations = {
     // Segmentation panel editing is off in the basic modes; e.g. the
     // `segmentationEditing` customization overrides this at global scope.
     'panelSegmentation.disableEditing': true,
+    'ohif.hotkeyBindings': radiantHotkeyBindings,
   },
 };
 

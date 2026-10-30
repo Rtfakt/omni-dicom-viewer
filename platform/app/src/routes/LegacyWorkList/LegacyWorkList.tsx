@@ -44,7 +44,7 @@ import { preserveQueryParameters, preserveQueryStrings } from '../../utils/prese
 
 const PatientInfoVisibility = Types.PatientInfoVisibility;
 
-const { sortBySeriesDate } = utils;
+const { sortBySeriesDate, comparePatientNames } = utils;
 
 const seriesInStudiesMap = new Map();
 
@@ -96,7 +96,7 @@ function LegacyWorkList({
   const shouldUseDefaultSort = sortBy === '' || !sortBy;
   const sortModifier = sortDirection === 'descending' ? 1 : -1;
   const defaultSortValues =
-    shouldUseDefaultSort && canSort ? { sortBy: 'studyDate', sortDirection: 'ascending' } : {};
+    shouldUseDefaultSort && canSort ? { sortBy: 'patientName', sortDirection: 'ascending' } : {};
   const { customizationService } = servicesManager.services;
 
   const sortedStudies = useMemo(() => {
@@ -106,11 +106,7 @@ function LegacyWorkList({
 
     return [...studies].sort((s1, s2) => {
       if (shouldUseDefaultSort) {
-        const ascendingSortModifier = -1;
-        return (
-          (parseStudyDateTimestamp(s1.date, s1.time) - parseStudyDateTimestamp(s2.date, s2.time)) *
-          ascendingSortModifier
-        );
+        return comparePatientNames(s1.patientName, s2.patientName);
       }
 
       const s1Prop = s1[sortBy];
@@ -215,7 +211,7 @@ function LegacyWorkList({
       skipEmptyString: true,
     });
     navigate({
-      pathname: '/',
+      pathname: '/worklist',
       search: search ? `?${search}` : undefined,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -424,7 +420,7 @@ function LegacyWorkList({
                   <Link
                     className={isValidMode ? '' : 'cursor-not-allowed'}
                     key={i}
-                    to={`${mode.routeName}${dataPath || ''}?${query.toString()}`}
+                    to={`/${mode.routeName}${dataPath || ''}?${query.toString()}`}
                     onClick={event => {
                       // In case any event bubbles up for an invalid mode, prevent the navigation.
                       // For example, the event bubbles up when the icon embedded in the disabled button is clicked.
@@ -488,7 +484,7 @@ function LegacyWorkList({
       onClick: () =>
         show({
           content: AboutModal,
-          title: AboutModal?.title ?? t('AboutModal:About OHIF Viewer'),
+          title: AboutModal?.title ?? t('AboutModal:About Omni DICOM Viewer'),
           containerClassName: AboutModal?.containerClassName ?? 'max-w-md',
         }),
     },
@@ -523,7 +519,7 @@ function LegacyWorkList({
   const uploadProps =
     DicomUploadComponent && dataSource.getConfig()?.dicomUploadEnabled
       ? {
-          title: 'Upload files',
+          title: t('StudyList:Upload files'),
           containerClassName: DicomUploadComponent?.containerClassName,
           closeButton: true,
           shouldCloseOnEsc: false,

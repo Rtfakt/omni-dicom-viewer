@@ -52,7 +52,7 @@ export function useStudyListStateSync() {
     sessionState.sorting || parseSortingFromURL(searchParams)
   );
 
-  const dataSources = sessionState.dataSources || getUrlParam(searchParams, URL_KEYS.dataSources);
+  const dataSources = getUrlParam(searchParams, URL_KEYS.dataSources) || sessionState.dataSources;
 
   const state = useMemo(
     () => ({ sorting, pagination, filters, dataSources }),

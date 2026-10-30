@@ -1,5 +1,6 @@
 import { useSystem } from '../contextProviders/SystemProvider';
 import i18n from 'i18next';
+import { compareStudiesByPatientName } from './comparePatientNames';
 
 /**
  * Tab properties that drive which tab group is used for thumbnail display.
@@ -51,6 +52,9 @@ export function createStudyBrowserTabs(
     const sortedDisplaySets = displaySetsForStudy.sort((a, b) => {
       const displaySetA = displaySetService.getDisplaySetByUID(a.displaySetInstanceUID);
       const displaySetB = displaySetService.getDisplaySetByUID(b.displaySetInstanceUID);
+      if (!displaySetA || !displaySetB || typeof sortCriteria !== 'function') {
+        return 0;
+      }
       return sortCriteria(displaySetA, displaySetB);
     });
 
@@ -83,29 +87,21 @@ export function createStudyBrowserTabs(
         })
       : [];
 
-  // Newest first
-  const _byDate = (a, b) => {
-    const dateA = Date.parse(a);
-    const dateB = Date.parse(b);
-
-    return dateB - dateA;
-  };
-
   const tabs = [
     {
       name: 'primary',
       label: i18n.t('StudyBrowser:Primary'),
-      studies: primaryStudies.sort((studyA, studyB) => _byDate(studyA.date, studyB.date)),
+      studies: primaryStudies.sort(compareStudiesByPatientName),
     },
     {
       name: 'recent',
       label: i18n.t('StudyBrowser:Recent'),
-      studies: recentStudies.sort((studyA, studyB) => _byDate(studyA.date, studyB.date)),
+      studies: recentStudies.sort(compareStudiesByPatientName),
     },
     {
       name: 'all',
       label: i18n.t('StudyBrowser:All'),
-      studies: allStudies.sort((studyA, studyB) => _byDate(studyA.date, studyB.date)),
+      studies: allStudies.sort(compareStudiesByPatientName),
     },
   ];
 

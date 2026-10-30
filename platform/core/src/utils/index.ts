@@ -15,6 +15,12 @@ import isDicomUid from './isDicomUid';
 import formatDate from './formatDate';
 import formatTime from './formatTime';
 import formatPN from './formatPN';
+import { comparePatientNames, compareStudiesByPatientName } from './comparePatientNames';
+import {
+  repairWindows1251Metadata,
+  repairWindows1251String,
+  repairWindows1251Value,
+} from './repairWindows1251';
 import formatValue from './formatValue';
 import generateAcceptHeader from './generateAcceptHeader';
 import resolveObjectPath from './resolveObjectPath';
@@ -93,6 +99,11 @@ const utils = {
   formatDate,
   formatTime,
   formatPN,
+  comparePatientNames,
+  compareStudiesByPatientName,
+  repairWindows1251String,
+  repairWindows1251Value,
+  repairWindows1251Metadata,
   formatValue,
   b64toBlob,
   urlUtil,

@@ -25,5 +25,9 @@
   "Back": "Back",
   "Foreground": "Foreground",
   "SELECT A FOREGROUND": "SELECT A FOREGROUND",
-  "SELECT A SEGMENTATION": "SELECT A SEGMENTATION"
+  "SELECT A SEGMENTATION": "SELECT A SEGMENTATION",
+  "Drag and Drop": "Drag and Drop",
+  "The selected display sets could not be added to the viewport due to a mismatch in the Hanging Protocol rules.": "The selected display sets could not be added to the viewport due to a mismatch in the Hanging Protocol rules.",
+  "Viewport Not Supported Yet": "Viewport Not Supported Yet",
+  "Cannot display SOPClassUID of {{sopClassUID}} yet": "Cannot display SOPClassUID of {{sopClassUID}} yet"
 }

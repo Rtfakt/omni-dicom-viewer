@@ -1093,7 +1093,9 @@ function commandsModule({
       }
 
       const windowLevelPreset =
-        windowLevelPresetForModality[presetName] ??
+        (Array.isArray(windowLevelPresetForModality)
+          ? windowLevelPresetForModality.find(preset => preset.id === presetName)
+          : windowLevelPresetForModality[presetName]) ??
         Object.values(windowLevelPresetForModality)[presetIndex];
 
       actions.setViewportWindowLevel({
@@ -1236,10 +1238,74 @@ function commandsModule({
           : toolGroup.setToolPassive(activeToolName);
       }
 
-      // Set the new toolName to be active
+      const viewingToolGroupIds = new Set(['default', 'mpr', 'SRToolGroup']);
+      const shouldRestoreMouseBindings = viewingToolGroupIds.has(toolGroup.id);
+      const primaryBindings = bindings?.length
+        ? bindings
+        : [{ mouseButton: Enums.MouseBindings.Primary }];
+
       toolGroup.setToolActive(toolName, {
-        bindings,
+        bindings: primaryBindings,
       });
+
+      if (shouldRestoreMouseBindings) {
+        actions.restoreRadiantMouseBindings(toolGroup, toolName);
+      }
+    },
+    restoreRadiantMouseBindings: (toolGroup, primaryToolName) => {
+      const activateIfPresent = (name, bindings) => {
+        if (!toolGroup.hasTool(name)) {
+          return;
+        }
+        toolGroup.setToolActive(name, { bindings });
+      };
+
+      const windowLevelBindings = [{ mouseButton: Enums.MouseBindings.Auxiliary }];
+      const panBindings = [
+        { mouseButton: Enums.MouseBindings.Primary, modifierKey: Enums.KeyboardBindings.Shift },
+      ];
+      const zoomBindings = [
+        { mouseButton: Enums.MouseBindings.Secondary },
+        {
+          mouseButton: Enums.MouseBindings.Wheel,
+          modifierKey: Enums.KeyboardBindings.Ctrl ?? Enums.KeyboardBindings.Control ?? 17,
+        },
+        { numTouchPoints: 2 },
+      ];
+      const stackScrollBindings = [
+        { mouseButton: Enums.MouseBindings.Wheel },
+        { numTouchPoints: 3 },
+      ];
+
+      if (primaryToolName === toolNames.WindowLevel) {
+        windowLevelBindings.unshift({ mouseButton: Enums.MouseBindings.Primary });
+      }
+      if (primaryToolName === toolNames.Pan) {
+        panBindings.unshift({ mouseButton: Enums.MouseBindings.Primary });
+      }
+      if (primaryToolName === toolNames.Zoom) {
+        zoomBindings.unshift({ mouseButton: Enums.MouseBindings.Primary });
+      }
+      if (primaryToolName === toolNames.StackScroll) {
+        stackScrollBindings.unshift({ mouseButton: Enums.MouseBindings.Primary });
+      }
+
+      activateIfPresent(toolNames.WindowLevel, windowLevelBindings);
+      activateIfPresent(toolNames.Pan, panBindings);
+      activateIfPresent(toolNames.Zoom, zoomBindings);
+      activateIfPresent(toolNames.StackScroll, stackScrollBindings);
+
+      if (
+        primaryToolName !== toolNames.WindowLevel &&
+        primaryToolName !== toolNames.Pan &&
+        primaryToolName !== toolNames.Zoom &&
+        primaryToolName !== toolNames.StackScroll &&
+        toolGroup.hasTool(primaryToolName)
+      ) {
+        toolGroup.setToolActive(primaryToolName, {
+          bindings: [{ mouseButton: Enums.MouseBindings.Primary }],
+        });
+      }
     },
     // capture viewport
     showDownloadViewportModal: () => {
@@ -1331,6 +1397,32 @@ function commandsModule({
         return;
       }
       ops.scaleBy(viewport, direction);
+      viewport.render();
+    },
+    resetWindowLevel: () => {
+      const viewport = _resolveViewport();
+      if (!viewport) {
+        return;
+      }
+      const defaultProperties = viewport.getDefaultProperties?.();
+      if (defaultProperties?.voiRange) {
+        viewport.setProperties({ voiRange: defaultProperties.voiRange });
+        viewport.render();
+        return;
+      }
+      actions.resetViewport();
+    },
+    setFullDynamicWindowLevel: () => {
+      const viewport = _resolveViewport();
+      if (!viewport) {
+        return;
+      }
+      const imageData = viewport.getImageData?.();
+      const range = imageData?.voxelManager?.getRange?.();
+      if (!range) {
+        return;
+      }
+      viewport.setProperties({ voiRange: { lower: range[0], upper: range[1] } });
       viewport.render();
     },
 
@@ -2222,8 +2314,15 @@ function commandsModule({
         })),
       });
     },
+    setMprOrientation: ({ orientation }) => {
+      commandsManager.run('setHangingProtocol', { protocolId: 'mpr' });
+      setTimeout(() => {
+        actions.setViewportOrientation({ orientation });
+      }, 0);
+    },
     setViewportOrientation: ({ viewportId, orientation }) => {
-      const viewport = cornerstoneViewportService.getCornerstoneViewport(viewportId);
+      const targetViewportId = viewportId || viewportGridService.getActiveViewportId();
+      const viewport = cornerstoneViewportService.getCornerstoneViewport(targetViewportId);
 
       // Accept any viewport already rendering volume content (legacy ORTHOGRAPHIC
       // or a native viewport in volume mode) — both expose setOrientation().
@@ -2233,7 +2332,7 @@ function commandsModule({
       }
 
       // Get display sets for this viewport to verify at least one is reconstructable
-      const displaySetUIDs = viewportGridService.getDisplaySetsUIDsForViewport(viewportId);
+      const displaySetUIDs = viewportGridService.getDisplaySetsUIDsForViewport(targetViewportId);
       const displaySets = displaySetUIDs.map(uid => displaySetService.getDisplaySetByUID(uid));
 
       if (!displaySets.some(ds => ds.isReconstructable)) {
@@ -2245,7 +2344,7 @@ function commandsModule({
       viewport.render();
 
       // update the orientation in the viewport info
-      const viewportInfo = cornerstoneViewportService.getViewportInfo(viewportId);
+      const viewportInfo = cornerstoneViewportService.getViewportInfo(targetViewportId);
       viewportInfo.setOrientation(orientation);
     },
     /**
@@ -2688,6 +2787,20 @@ function commandsModule({
       commandFn: actions.jumpToImage,
       options: { imageIndex: -1 },
     },
+    nextImage10: {
+      commandFn: actions.scroll,
+      options: { direction: 10 },
+    },
+    previousImage10: {
+      commandFn: actions.scroll,
+      options: { direction: -10 },
+    },
+    resetWindowLevel: {
+      commandFn: actions.resetWindowLevel,
+    },
+    setFullDynamicWindowLevel: {
+      commandFn: actions.setFullDynamicWindowLevel,
+    },
     jumpToImage: {
       commandFn: actions.jumpToImage,
     },
@@ -2854,6 +2967,7 @@ function commandsModule({
     addNewSegment: actions.addNewSegment,
     loadSegmentationDisplaySetsForViewport: actions.loadSegmentationDisplaySetsForViewport,
     setViewportOrientation: actions.setViewportOrientation,
+    setMprOrientation: actions.setMprOrientation,
     hydrateSecondaryDisplaySet: actions.hydrateSecondaryDisplaySet,
     loadDisplaySetData: actions.loadDisplaySetData,
     getVolumeIdForDisplaySet: actions.getVolumeIdForDisplaySet,

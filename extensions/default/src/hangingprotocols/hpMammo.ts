@@ -1,32 +1,64 @@
-import {
-  RCC,
-  RMLO,
-  LCC,
-  LMLO,
-  RCCPrior,
-  LCCPrior,
-  RMLOPrior,
-  LMLOPrior,
-} from './utils/mammoDisplaySetSelector';
+import { RCC, LCC, RLateral, LLateral } from './utils/mammoDisplaySetSelector';
+import { leftDisplayArea, rightDisplayArea } from './utils/mammoViewportOptions';
 import i18n from 'i18next';
 
-const rightDisplayArea = {
-  storeAsInitialCamera: true,
-  imageArea: [0.8, 0.8],
-  imageCanvasPoint: {
-    imagePoint: [0, 0.5],
-    canvasPoint: [0, 0.5],
+const leftViewport = {
+  toolGroupId: 'default',
+  allowUnmatchedView: true,
+  displayArea: {
+    custom: 'mammoDisplayArea',
+    viewportSide: 'left',
+    defaultValue: leftDisplayArea,
+  },
+  flipHorizontal: {
+    custom: 'mammoFlipHorizontal',
+    viewportSide: 'left',
+    defaultValue: false,
   },
 };
 
-const leftDisplayArea = {
-  storeAsInitialCamera: true,
-  imageArea: [0.8, 0.8],
-  imageCanvasPoint: {
-    imagePoint: [1, 0.5],
-    canvasPoint: [1, 0.5],
+const rightViewport = {
+  toolGroupId: 'default',
+  allowUnmatchedView: true,
+  displayArea: {
+    custom: 'mammoDisplayArea',
+    viewportSide: 'right',
+    defaultValue: rightDisplayArea,
+  },
+  flipHorizontal: {
+    custom: 'mammoFlipHorizontal',
+    viewportSide: 'right',
+    defaultValue: false,
   },
 };
+
+const twoByTwo = {
+  type: 'grid',
+  layoutType: 'grid',
+  properties: {
+    rows: 2,
+    columns: 2,
+  },
+};
+
+const oneByTwo = {
+  type: 'grid',
+  layoutType: 'grid',
+  properties: {
+    rows: 1,
+    columns: 2,
+  },
+};
+
+function mammoViewport(base, viewportId) {
+  return {
+    ...base,
+    // Stable ids so switching patients updates these viewports in place.
+    // A new id on every hang remounts the WebGL viewport; a few patients
+    // exhaust the browser context limit and the tab reloads.
+    viewportId,
+  };
+}
 
 const hpMammography = {
   id: '@ohif/hpMammo',
@@ -55,147 +87,64 @@ const hpMammography = {
   displaySetSelectors: {
     RCC,
     LCC,
-    RMLO,
-    LMLO,
-    RCCPrior,
-    LCCPrior,
-    RMLOPrior,
-    LMLOPrior,
+    RLateral,
+    LLateral,
   },
-
   stages: [
     {
-      name: 'CC/MLO',
-      viewportStructure: {
-        type: 'grid',
-        layoutType: 'grid',
-        properties: {
-          rows: 2,
-          columns: 2,
-        },
-      },
+      id: 'cc-ml',
+      name: i18n.t('Hps:CC/ML'),
+      viewportStructure: twoByTwo,
       viewports: [
         {
-          viewportOptions: {
-            toolGroupId: 'default',
-            displayArea: leftDisplayArea,
-            // flipHorizontal: true,
-            // rotation: 180,
-            allowUnmatchedView: true,
-          },
-          displaySets: [
-            {
-              id: 'RCC',
-            },
-          ],
+          viewportOptions: mammoViewport(leftViewport, 'mammo-r-lateral'),
+          displaySets: [{ id: 'RLateral' }],
         },
         {
-          viewportOptions: {
-            toolGroupId: 'default',
-            // flipHorizontal: true,
-            displayArea: rightDisplayArea,
-            allowUnmatchedView: true,
-          },
-          displaySets: [
-            {
-              id: 'LCC',
-            },
-          ],
+          viewportOptions: mammoViewport(rightViewport, 'mammo-l-lateral'),
+          displaySets: [{ id: 'LLateral' }],
         },
         {
-          viewportOptions: {
-            toolGroupId: 'default',
-            displayArea: leftDisplayArea,
-            // rotation: 180,
-            // flipHorizontal: true,
-            allowUnmatchedView: true,
-          },
-          displaySets: [
-            {
-              id: 'RMLO',
-            },
-          ],
+          viewportOptions: mammoViewport(leftViewport, 'mammo-rcc'),
+          displaySets: [{ id: 'RCC' }],
         },
         {
-          viewportOptions: {
-            toolGroupId: 'default',
-            displayArea: rightDisplayArea,
-            // flipHorizontal: true,
-            allowUnmatchedView: true,
-          },
-          displaySets: [
-            {
-              id: 'LMLO',
-            },
-          ],
+          viewportOptions: mammoViewport(rightViewport, 'mammo-lcc'),
+          displaySets: [{ id: 'LCC' }],
         },
       ],
     },
-
-    // Compare CC current/prior top/bottom
     {
-      name: 'CC compare',
-      viewportStructure: {
-        type: 'grid',
-        layoutType: 'grid',
-        properties: {
-          rows: 2,
-          columns: 2,
-        },
-      },
+      id: 'cc',
+      name: i18n.t('Hps:CC'),
+      viewportStructure: oneByTwo,
       viewports: [
         {
-          viewportOptions: {
-            toolGroupId: 'default',
-            displayArea: leftDisplayArea,
-            flipHorizontal: true,
-            rotation: 180,
-          },
-          displaySets: [
-            {
-              id: 'RCC',
-            },
-          ],
+          viewportOptions: mammoViewport(leftViewport, 'mammo-rcc'),
+          displaySets: [{ id: 'RCC' }],
         },
         {
-          viewportOptions: {
-            toolGroupId: 'default',
-            flipHorizontal: true,
-            displayArea: rightDisplayArea,
-          },
-          displaySets: [
-            {
-              id: 'LCC',
-            },
-          ],
+          viewportOptions: mammoViewport(rightViewport, 'mammo-lcc'),
+          displaySets: [{ id: 'LCC' }],
+        },
+      ],
+    },
+    {
+      id: 'ml',
+      name: i18n.t('Hps:ML'),
+      viewportStructure: oneByTwo,
+      viewports: [
+        {
+          viewportOptions: mammoViewport(leftViewport, 'mammo-r-lateral'),
+          displaySets: [{ id: 'RLateral' }],
         },
         {
-          viewportOptions: {
-            toolGroupId: 'default',
-            displayArea: leftDisplayArea,
-            flipHorizontal: true,
-          },
-          displaySets: [
-            {
-              id: 'RCCPrior',
-            },
-          ],
-        },
-        {
-          viewportOptions: {
-            toolGroupId: 'default',
-            displayArea: rightDisplayArea,
-          },
-          displaySets: [
-            {
-              id: 'LCCPrior',
-            },
-          ],
+          viewportOptions: mammoViewport(rightViewport, 'mammo-l-lateral'),
+          displaySets: [{ id: 'LLateral' }],
         },
       ],
     },
   ],
-  // Indicates it is prior aware, but will work with no priors
   numberOfPriorsReferenced: 0,
 };
 

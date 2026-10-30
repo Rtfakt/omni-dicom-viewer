@@ -5,7 +5,6 @@ import {
   StackScrollTool,
   PlanarRotateTool,
   VolumeRotateTool,
-  ZoomTool,
   MIPJumpToClickTool,
   LengthTool,
   RectangleROITool,
@@ -52,6 +51,7 @@ import * as polySeg from '@cornerstonejs/polymorphic-segmentation';
 
 import CalibrationLineTool from './tools/CalibrationLineTool';
 import ImageOverlayViewerTool from './tools/ImageOverlayViewerTool';
+import ZoomTool from './tools/ZoomTool';
 
 export default function initCornerstoneTools(configuration = {}) {
   CrosshairsTool.isAnnotation = false;

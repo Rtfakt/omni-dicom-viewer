@@ -32,6 +32,23 @@ const visibilityChangeCallback = () => {
  */
 document.addEventListener('visibilitychange', visibilityChangeCallback);
 
+/**
+ * Write a sessionStorage value and keep the unload-restore map in sync.
+ * Direct `sessionStorage.setItem` is not enough: opening a native file picker
+ * can fire `visibilitychange`, which restores a stale copy from the map.
+ */
+export function persistSessionStorageValue(key: string, value: unknown) {
+  try {
+    const valueAsStr = JSON.stringify(value);
+    window.sessionStorage.setItem(key, valueAsStr);
+    if (sessionItemsToClearOnUnload.has(key)) {
+      sessionItemsToClearOnUnload.set(key, valueAsStr);
+    }
+  } catch {
+    // ignore quota / private-mode failures
+  }
+}
+
 type useSessionStorageProps = {
   key: string;
   defaultValue: unknown;

@@ -1,3 +1,5 @@
+import { repairWindows1251String } from './repairWindows1251';
+
 /**
  * Formats a patient name for display purposes
  */
@@ -10,6 +12,8 @@ export default function formatPN(name) {
   if (typeof nameToUse === 'object') {
     nameToUse = '';
   }
+
+  nameToUse = repairWindows1251String(nameToUse);
 
   // Convert the first ^ to a ', '. String.replace() only affects
   // the first appearance of the character.

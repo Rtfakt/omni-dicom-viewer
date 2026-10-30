@@ -54,7 +54,7 @@ function processResults(qidoStudies) {
       patientName: utils.formatPN(getName(qidoStudy['00100010'])) || '',
       patientBirthDate: getString(qidoStudy['00100030']) || '', // YYYYMMDD
       instances: Number(getString(qidoStudy['00201208'])) || 0, // number
-      description: getString(qidoStudy['00081030']) || '',
+      description: utils.repairWindows1251String(getString(qidoStudy['00081030']) || ''),
       modalities: getString(getModalities(qidoStudy['00080060'], qidoStudy['00080061'])) || '',
       referringPhysicianName: utils.formatPN(getName(qidoStudy['00080090'])) || '', // Referring Physician's Name
     })
@@ -88,7 +88,7 @@ export function processSeriesResults(qidoSeries) {
         // once the order is settled.
         seriesDate: getString(qidoSeries['00080021']),
         numSeriesInstances: Number(getString(qidoSeries['00201209'])),
-        description: getString(qidoSeries['0008103E']),
+        description: utils.repairWindows1251String(getString(qidoSeries['0008103E'])),
       })
     );
   }

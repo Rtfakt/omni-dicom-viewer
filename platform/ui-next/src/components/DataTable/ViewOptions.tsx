@@ -18,8 +18,8 @@ type ViewOptionsProps = {
   buttonText?: string;
 };
 
-export function ViewOptions<TData>({ buttonText = 'View' }: ViewOptionsProps) {
-  const { t } = useTranslation('DataTable');
+export function ViewOptions<TData>({ buttonText }: ViewOptionsProps) {
+  const { t } = useTranslation(['DataTable', 'StudyList']);
   const { table } = useDataTable<TData>();
   const unfitColumnIds = useUnfitColumnIds();
   const columns = table.getAllColumns().filter(c => c.getCanHide());
@@ -32,14 +32,15 @@ export function ViewOptions<TData>({ buttonText = 'View' }: ViewOptionsProps) {
           size="sm"
           className="gap-1 text-sm"
         >
-          {buttonText}
+          {buttonText ?? t('View')}
           <Icons.ChevronDown className="h-2 w-2" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {columns.map(column => {
           const meta = (column.columnDef.meta as ColumnMeta | undefined) ?? undefined;
-          const label = meta?.label ?? column.id;
+          const rawLabel = meta?.label ?? column.id;
+          const label = t(rawLabel, { ns: 'StudyList', defaultValue: rawLabel });
           const isUnfit = !column.getIsVisible() && unfitColumnIds.has(column.id);
           const checkbox = (
             <DropdownMenuCheckboxItem

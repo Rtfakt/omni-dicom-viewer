@@ -10,5 +10,11 @@
   "Axial Primary": "Axial Primary",
   "Compare Two Studies": "Compare Two Studies",
   "Compare two studies in various layouts": "Compare two studies in various layouts",
-  "Mammography Breast Screening": "Mammography Breast Screening"
+  "Mammography Breast Screening": "Mammography Breast Screening",
+  "Mammography": "Mammography",
+  "This patient has no mammography images.": "This patient has no mammography images.",
+  "The hanging protocol could not be applied.": "The hanging protocol could not be applied.",
+  "CC/ML": "CC/ML",
+  "CC": "CC",
+  "ML": "ML"
 }

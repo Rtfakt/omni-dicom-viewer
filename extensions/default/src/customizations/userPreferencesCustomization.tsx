@@ -18,10 +18,10 @@ interface HotkeyDefinitions {
 }
 
 const MODIFIER_OPTIONS = [
-  { value: '16', label: 'Shift' },
-  { value: '17', label: 'Ctrl' },
-  { value: '18', label: 'Alt' },
-  { value: '91', label: 'Meta' },
+  { value: '16', labelKey: 'HotkeyKeys.shift' },
+  { value: '17', labelKey: 'HotkeyKeys.ctrl' },
+  { value: '18', labelKey: 'HotkeyKeys.alt' },
+  { value: '91', labelKey: 'HotkeyKeys.meta' },
 ];
 
 const DEFAULT_TOOL_BINDINGS_STORAGE_KEY = 'user-preferred-tool-bindings';
@@ -204,7 +204,7 @@ function UserPreferencesModalDefault({ hide }: { hide: () => void }) {
           >
             <SelectTrigger
               className="w-60"
-              aria-label="Language"
+              aria-label={t('Language')}
             >
               <SelectValue placeholder={t('Select language')} />
             </SelectTrigger>
@@ -262,7 +262,7 @@ function UserPreferencesModalDefault({ hide }: { hide: () => void }) {
                           key={opt.value}
                           value={opt.value}
                         >
-                          {opt.label}
+                          {t(opt.labelKey)}
                         </SelectItem>
                       ))}
                     </SelectContent>

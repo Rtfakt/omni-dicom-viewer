@@ -25,7 +25,28 @@ export const setToolActiveToolbar = {
 const toolbarButtons: Button[] = [
   // sections
   {
+    id: 'OpenLocal',
+    uiType: 'ohif.toolButtonList',
+    props: {
+      buttonSection: true,
+    },
+  },
+  {
+    id: 'MPRTools',
+    uiType: 'ohif.toolButtonList',
+    props: {
+      buttonSection: true,
+    },
+  },
+  {
     id: 'MeasurementTools',
+    uiType: 'ohif.toolButtonList',
+    props: {
+      buttonSection: true,
+    },
+  },
+  {
+    id: 'RotateTools',
     uiType: 'ohif.toolButtonList',
     props: {
       buttonSection: true,
@@ -182,6 +203,127 @@ const toolbarButtons: Button[] = [
     },
   },
   {
+    id: 'OpenLocalFiles',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'Upload',
+      label: i18n.t('Buttons:Open files'),
+      tooltip: i18n.t('Buttons:Open DICOM files'),
+      commands: 'openLocalDicomFiles',
+      evaluate: 'evaluate.action',
+    },
+  },
+  {
+    id: 'OpenLocalFolder',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'FolderOpen',
+      label: i18n.t('Buttons:Open folder'),
+      tooltip: i18n.t('Buttons:Scan a DICOM folder'),
+      commands: 'openLocalDicomFolder',
+      evaluate: 'evaluate.action',
+    },
+  },
+  {
+    id: 'MPR',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'icon-mpr',
+      label: i18n.t('Buttons:MPR'),
+      tooltip: i18n.t('Buttons:MPR'),
+      commands: {
+        commandName: 'setHangingProtocol',
+        commandOptions: { protocolId: 'mpr' },
+      },
+      evaluate: 'evaluate.action',
+    },
+  },
+  {
+    id: 'MPRAxial',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'OrientationSwitchA',
+      label: i18n.t('Buttons:Axial'),
+      tooltip: i18n.t('Buttons:Axial'),
+      commands: [
+        {
+          commandName: 'setHangingProtocol',
+          commandOptions: { protocolId: 'mpr' },
+        },
+        {
+          commandName: 'setViewportOrientation',
+          commandOptions: { orientation: 'axial' },
+        },
+      ],
+      evaluate: 'evaluate.action',
+    },
+  },
+  {
+    id: 'MPRSagittal',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'OrientationSwitchS',
+      label: i18n.t('Buttons:Sagittal'),
+      tooltip: i18n.t('Buttons:Sagittal'),
+      commands: [
+        {
+          commandName: 'setHangingProtocol',
+          commandOptions: { protocolId: 'mpr' },
+        },
+        {
+          commandName: 'setViewportOrientation',
+          commandOptions: { orientation: 'sagittal' },
+        },
+      ],
+      evaluate: 'evaluate.action',
+    },
+  },
+  {
+    id: 'MPRCoronal',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'OrientationSwitchC',
+      label: i18n.t('Buttons:Coronal'),
+      tooltip: i18n.t('Buttons:Coronal'),
+      commands: [
+        {
+          commandName: 'setHangingProtocol',
+          commandOptions: { protocolId: 'mpr' },
+        },
+        {
+          commandName: 'setViewportOrientation',
+          commandOptions: { orientation: 'coronal' },
+        },
+      ],
+      evaluate: 'evaluate.action',
+    },
+  },
+  {
+    id: 'Volume3D',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-3d-rotate',
+      label: i18n.t('Buttons:3D'),
+      tooltip: i18n.t('Buttons:3D Volume Rendering'),
+      commands: {
+        commandName: 'setHangingProtocol',
+        commandOptions: { protocolId: '3d-only' },
+      },
+      evaluate: 'evaluate.action',
+    },
+  },
+  {
+    id: 'FullScreen',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'icon-tool-expand',
+      label: i18n.t('Buttons:Full screen'),
+      tooltip: i18n.t('Buttons:Full screen'),
+      commands: 'toggleViewerFullscreen',
+      evaluate: 'evaluate.action',
+    },
+  },
+  {
     id: 'Reset',
     uiType: 'ohif.toolButton',
     props: {
@@ -193,18 +335,52 @@ const toolbarButtons: Button[] = [
     },
   },
   {
+    id: 'rotate-left',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-rotate-left',
+      label: i18n.t('Buttons:Rotate 90 CCW'),
+      tooltip: i18n.t('Buttons:Rotate 90 CCW'),
+      commands: 'rotateViewportCCW',
+      evaluate: [
+        'evaluate.action',
+        {
+          name: 'evaluate.viewport.supported',
+          unsupportedViewportTypes: ['video'],
+        },
+      ],
+    },
+  },
+  {
     id: 'rotate-right',
     uiType: 'ohif.toolButton',
     props: {
       icon: 'tool-rotate-right',
-      label: i18n.t('Buttons:Rotate Right'),
-      tooltip: i18n.t('Buttons:Rotate +90'),
+      label: i18n.t('Buttons:Rotate 90 CW'),
+      tooltip: i18n.t('Buttons:Rotate 90 CW'),
       commands: 'rotateViewportCW',
       evaluate: [
         'evaluate.action',
         {
           name: 'evaluate.viewport.supported',
           unsupportedViewportTypes: ['video'],
+        },
+      ],
+    },
+  },
+  {
+    id: 'flipVertical',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'tool-flip-vertical',
+      label: i18n.t('Buttons:Flip Vertical'),
+      tooltip: i18n.t('Buttons:Flip Vertically'),
+      commands: 'flipViewportVertical',
+      evaluate: [
+        'evaluate.viewportProperties.toggle',
+        {
+          name: 'evaluate.viewport.supported',
+          unsupportedViewportTypes: ['video', 'volume3d'],
         },
       ],
     },
@@ -643,6 +819,60 @@ const toolbarButtons: Button[] = [
     },
   },
   {
+    id: 'MammoCCML',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'MammoCCML',
+      label: i18n.t('Buttons:CC/ML'),
+      tooltip: i18n.t('Buttons:Open four mammography views'),
+      commands: {
+        commandName: 'setHangingProtocol',
+        commandOptions: { protocolId: '@ohif/hpMammo', stageId: 'cc-ml', reset: true },
+      },
+      evaluate: {
+        name: 'evaluate.modality.supported',
+        supportedModalities: ['MG'],
+        hideWhenDisabled: true,
+      },
+    },
+  },
+  {
+    id: 'MammoCC',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'MammoCC',
+      label: i18n.t('Buttons:Craniocaudal'),
+      tooltip: i18n.t('Buttons:Open craniocaudal views'),
+      commands: {
+        commandName: 'setHangingProtocol',
+        commandOptions: { protocolId: '@ohif/hpMammo', stageId: 'cc', reset: true },
+      },
+      evaluate: {
+        name: 'evaluate.modality.supported',
+        supportedModalities: ['MG'],
+        hideWhenDisabled: true,
+      },
+    },
+  },
+  {
+    id: 'MammoML',
+    uiType: 'ohif.toolButton',
+    props: {
+      icon: 'MammoML',
+      label: i18n.t('Buttons:Mediolateral'),
+      tooltip: i18n.t('Buttons:Open mediolateral views'),
+      commands: {
+        commandName: 'setHangingProtocol',
+        commandOptions: { protocolId: '@ohif/hpMammo', stageId: 'ml', reset: true },
+      },
+      evaluate: {
+        name: 'evaluate.modality.supported',
+        supportedModalities: ['MG'],
+        hideWhenDisabled: true,
+      },
+    },
+  },
+  {
     id: 'Crosshairs',
     uiType: 'ohif.toolButton',
     props: {
@@ -717,15 +947,25 @@ const toolbarButtons: Button[] = [
  */
 export const toolbarSections = {
   [TOOLBAR_SECTIONS.primary]: [
-    'MeasurementTools',
-    'Zoom',
-    'Pan',
-    'TrackballRotate',
-    'WindowLevel',
+    'OpenLocal',
     'Capture',
+    'StackScroll',
+    'WindowLevel',
+    'Pan',
+    'Zoom',
+    'MeasurementTools',
     'Layout',
-    'Crosshairs',
-    'MoreTools',
+    'MammoCCML',
+    'MammoCC',
+    'MammoML',
+    'ImageSliceSync',
+    'ImageOverlayViewer',
+    'RotateTools',
+    'MPRTools',
+    'Volume3D',
+    'Cine',
+    'Reset',
+    'FullScreen',
   ],
 
   [TOOLBAR_SECTIONS.viewportActionMenu.topLeft]: ['orientationMenu', 'dataOverlayMenu'],
@@ -748,17 +988,20 @@ export const toolbarSections = {
 
   [TOOLBAR_SECTIONS.viewportActionMenu.bottomLeft]: ['windowLevelMenu'],
 
+  OpenLocal: ['OpenLocalFiles', 'OpenLocalFolder'],
+
+  MPRTools: ['MPR', 'MPRAxial', 'MPRSagittal', 'MPRCoronal'],
+
   MeasurementTools: [
     'Length',
-    'Bidirectional',
-    'ArrowAnnotate',
     'EllipticalROI',
-    'RectangleROI',
-    'CircleROI',
     'PlanarFreehandROI',
-    'SplineROI',
-    'LivewireContour',
+    'Angle',
+    'CobbAngle',
+    'ArrowAnnotate',
   ],
+
+  RotateTools: ['rotate-left', 'rotate-right', 'flipVertical', 'flipHorizontal'],
 
   MoreTools: [
     'Reset',

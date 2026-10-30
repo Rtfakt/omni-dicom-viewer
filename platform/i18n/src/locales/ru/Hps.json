@@ -1,0 +1,20 @@
+{
+  "MPR": "MPR",
+  "3D four up": "3D — четыре окна",
+  "Frame View": "Просмотр кадров",
+  "Frame view for the active series": "Просмотр кадров активной серии",
+  "3D main": "3D — основное окно",
+  "mpr": "mpr",
+  "3D only": "Только 3D",
+  "3D primary": "3D — первичное окно",
+  "Axial Primary": "Аксиальный — первичный",
+  "Compare Two Studies": "Сравнить два исследования",
+  "Compare two studies in various layouts": "Сравнение двух исследований в различных раскладках",
+  "Mammography Breast Screening": "Маммографический скрининг",
+  "Mammography": "Маммография",
+  "This patient has no mammography images.": "У этого пациента нет маммографических снимков.",
+  "The hanging protocol could not be applied.": "Не удалось применить протокол развески.",
+  "CC/ML": "CC/ML",
+  "CC": "CC",
+  "ML": "ML"
+}

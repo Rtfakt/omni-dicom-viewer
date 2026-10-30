@@ -100,15 +100,15 @@ function _askSaveDiscardOrCancel(
       'viewportNotification.discardStudyMessage'
     );
     const actions = [
-      { type: 'cancel', text: 'Cancel', value: RESPONSE.CANCEL },
+      { type: 'cancel', text: i18n.t('MeasurementTable:Cancel'), value: RESPONSE.CANCEL },
       {
         type: 'secondary',
-        text: 'No, discard previously tracked series & measurements',
+        text: i18n.t('MeasurementTable:No, discard previously tracked series & measurements'),
         value: RESPONSE.SET_STUDY_AND_SERIES,
       },
       {
         type: 'primary',
-        text: 'Yes',
+        text: i18n.t('MeasurementTable:Yes'),
         value: RESPONSE.CREATE_REPORT,
       },
     ];

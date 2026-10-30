@@ -1,6 +1,7 @@
 import React from 'react';
 import { useSystem, utils } from '@ohif/core';
 import { AccordionTrigger, MeasurementTable, ScrollArea, useViewportGrid } from '@ohif/ui-next';
+import { useTranslation } from 'react-i18next';
 import {
   PanelMeasurement,
   StudyMeasurements,
@@ -17,6 +18,7 @@ const { filterMeasurementsBySeriesUID, filterAny } = utils.MeasurementFilters;
 
 function PanelMeasurementTableTracking(props) {
   const [viewportGrid] = useViewportGrid();
+  const { t } = useTranslation('MeasurementTable');
   const { servicesManager } = useSystem();
   const { measurementService, uiModalService } = servicesManager.services;
 
@@ -32,11 +34,11 @@ function PanelMeasurementTableTracking(props) {
     const hasMeasurements = measurementService.getMeasurements().length > 0;
     if (hasMeasurements) {
       uiModalService.show({
-        title: 'Untrack Study',
+        title: t('Untrack Study'),
         content: UntrackSeriesModal,
         contentProps: {
           onConfirm: onUntrackConfirm,
-          message: 'Are you sure you want to untrack study and delete all measurements?',
+          message: t('Are you sure you want to untrack study and delete all measurements?'),
         },
       });
     } else {
@@ -47,7 +49,7 @@ function PanelMeasurementTableTracking(props) {
   const EmptyComponent = () => (
     <div data-cy="trackedMeasurements-panel">
       <MeasurementTable
-        title="Measurements"
+        title={t('Measurements')}
         isExpanded={false}
       >
         <MeasurementTable.Body />

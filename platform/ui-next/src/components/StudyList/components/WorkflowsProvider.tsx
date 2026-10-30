@@ -121,7 +121,10 @@ export function WorkflowsProvider({
           query.append('StudyInstanceUIDs', studyRow.studyInstanceUid);
           preserveQueryParameters(query);
 
-          const route = `${mode.routeName}${dataPath || ''}?${query.toString()}`;
+          // Absolute path. A relative `viewer/dicomlocal` is appended to the current
+          // route, so from `/worklist` it becomes `/worklist/viewer/dicomlocal` and
+          // the catch-all 404.
+          const route = `/${mode.routeName}${dataPath || ''}?${query.toString()}`;
           navigate(route);
         },
         isApplicableToStudy: (studyRow: StudyRow) => {

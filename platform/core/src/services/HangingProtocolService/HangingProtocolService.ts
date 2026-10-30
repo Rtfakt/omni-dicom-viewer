@@ -388,7 +388,7 @@ export default class HangingProtocolService extends PubSubService {
     if (!activeStudyUID || activeStudyUID === this.activeStudy?.StudyInstanceUID) {
       return;
     }
-    this.activeStudy = this.studies.find(it => it.StudyInstanceUID === activeStudyUID);
+    this.activeStudy = this.studies.find(it => it?.StudyInstanceUID === activeStudyUID);
     return this.activeStudy;
   }
 
@@ -420,11 +420,16 @@ export default class HangingProtocolService extends PubSubService {
    * @param protocol is a specific protocol to apply.
    */
   public run({ studies, displaySets, activeStudy }, protocolId, options = {}) {
-    this.studies = [...(studies || this.studies)];
-    this.displaySets = displaySets;
-    this.setActiveStudyUID(
-      activeStudy?.StudyInstanceUID || (activeStudy || this.studies[0])?.StudyInstanceUID
-    );
+    this.studies = [...(studies || this.studies || [])].filter(study => study?.StudyInstanceUID);
+    this.displaySets = (displaySets || []).filter(Boolean);
+    const requestedStudyUID = activeStudy?.StudyInstanceUID;
+    const activeStudyUID = this.studies.some(study => study.StudyInstanceUID === requestedStudyUID)
+      ? requestedStudyUID
+      : this.studies[0]?.StudyInstanceUID;
+    this.setActiveStudyUID(activeStudyUID);
+    if (!this.activeStudy && this.studies[0]) {
+      this.activeStudy = this.studies[0];
+    }
 
     this.protocolEngine = new ProtocolEngine(
       this.getProtocols(),
@@ -440,8 +445,8 @@ export default class HangingProtocolService extends PubSubService {
     } else {
       const matchedProtocol = this.protocolEngine.run({
         studies: this.studies,
-        activeStudy,
-        displaySets,
+        activeStudy: this.activeStudy,
+        displaySets: this.displaySets,
       });
       this._setProtocol(matchedProtocol);
     }
@@ -1009,12 +1014,11 @@ export default class HangingProtocolService extends PubSubService {
           return i;
         }
       }
-      return;
     }
 
     const stageIndex = options?.stageIndex;
-    if (stageIndex !== undefined) {
-      return stages[stageIndex]?.status !== 'disabled' ? stageIndex : undefined;
+    if (stageIndex !== undefined && stages[stageIndex]?.status !== 'disabled') {
+      return stageIndex;
     }
 
     let firstNotDisabled: number;
@@ -1062,9 +1066,12 @@ export default class HangingProtocolService extends PubSubService {
         } else {
           this.activeImageLoadStrategyName = null;
         }
-
-        this._updateStageStatus(options);
       }
+
+      // Recompute stage availability on every apply. Keeping the previous
+      // patient's enabled/disabled flags makes the next patient throw
+      // "Can't find applicable stage" once a stage was disabled.
+      this._updateStageStatus(options);
 
       const stage = this._findStageIndex(options);
       if (stage === undefined) {
@@ -1247,7 +1254,7 @@ export default class HangingProtocolService extends PubSubService {
     viewportMatchDetails: Map<string, HangingProtocol.ViewportMatchDetails>;
     displaySetMatchDetails: Map<string, HangingProtocol.DisplaySetMatchDetails>;
   } {
-    this.activeStudy ||= this.studies[0];
+    this.activeStudy ||= this.studies?.find(study => study?.StudyInstanceUID);
     let matchedViewports = 0;
     stageModel.viewports.forEach(viewport => {
       const viewportId = viewport.viewportOptions.viewportId;
@@ -1364,7 +1371,7 @@ export default class HangingProtocolService extends PubSubService {
     // DisplaySets for the viewport, Note: this is not the actual displaySet,
     // but it is a info to locate the displaySet from the displaySetService
     const displaySetsInfo = [];
-    const { StudyInstanceUID: activeStudyUID } = this.activeStudy;
+    const activeStudyUID = this.activeStudy?.StudyInstanceUID;
     viewport.displaySets.forEach(displaySetOptions => {
       const { id, matchedDisplaySetsIndex = 0 } = displaySetOptions;
       const reuseDisplaySetUIDs =
@@ -1519,13 +1526,16 @@ export default class HangingProtocolService extends PubSubService {
     console.log('ProtocolEngine::matchImages', studyMatchingRules, seriesMatchingRules);
     const matchActiveOnly = this.protocol.numberOfPriorsReferenced === -1;
     this.studies.forEach((study, studyInstanceUIDsIndex) => {
+      if (!study?.StudyInstanceUID) {
+        return;
+      }
       // Skip non-active if active only
       if (matchActiveOnly && this.activeStudy !== study) {
         return;
       }
 
-      const studyDisplaySets = this.displaySets.filter(
-        it => it.StudyInstanceUID === study.StudyInstanceUID && !it?.unsupported
+      const studyDisplaySets = (this.displaySets || []).filter(
+        it => it?.StudyInstanceUID === study.StudyInstanceUID && !it?.unsupported
       );
 
       const studyMatchDetails = this.protocolEngine.findMatch(study, studyMatchingRules, {

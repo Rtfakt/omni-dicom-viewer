@@ -1,9 +1,15 @@
 {
+  "AI": "AI",
   "Basic Dev Viewer": "Basic Dev Viewer",
   "Basic Test Mode": "Basic Test Mode",
   "Basic Viewer": "Basic Viewer",
+  "Classic": "Classic",
+  "Mammography": "Mammography",
+  "CBCT": "CBCT",
   "Microscopy": "Microscopy",
   "Segmentation": "Segmentation",
   "Total Metabolic Tumor Volume": "Total Metabolic Tumor Volume",
-  "US Pleura B-line Annotations": "US Pleura B-line Annotations"
+  "US Pleura B-line Annotations": "US Pleura B-line Annotations",
+  "Non-Longitudinal Basic": "Non-Longitudinal Basic",
+  "Preclinical 4D": "Preclinical 4D"
 }

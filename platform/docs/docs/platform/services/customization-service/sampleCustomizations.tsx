@@ -1334,7 +1334,7 @@ window.config = {
         default.
       </>
     ),
-    default: '{ items: [HeaderUndoRedo, HeaderPatientInfo] }',
+    default: '{ items: [HeaderOpenLocal, HeaderUndoRedo, HeaderPatientInfo] }',
     configurationIntro: (
       <p style={{ margin: 0 }}>
         Reorder or extend the list with <code>$set</code> / <code>$push</code>. To drop just the

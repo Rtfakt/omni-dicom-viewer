@@ -132,11 +132,15 @@ function createDicomJSONApi(dicomJsonConfig, servicesManager) {
             return {
               accession: aStudy.AccessionNumber,
               date: aStudy.StudyDate,
-              description: aStudy.StudyDescription,
+              description: OHIF.utils.repairWindows1251String(aStudy.StudyDescription || ''),
               instances: aStudy.NumInstances,
               modalities: aStudy.Modalities,
               mrn: aStudy.PatientID,
-              patientName: aStudy.PatientName,
+              patientName: OHIF.utils.repairWindows1251Value(aStudy.PatientName),
+              patientBirthDate:
+                aStudy.PatientBirthDate ||
+                aStudy.series?.[0]?.instances?.[0]?.metadata?.PatientBirthDate ||
+                '',
               studyInstanceUid: aStudy.StudyInstanceUID,
               NumInstances: aStudy.NumInstances,
               time: aStudy.StudyTime,

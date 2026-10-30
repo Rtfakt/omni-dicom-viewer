@@ -129,11 +129,16 @@ export default function ModeRoute({
 
     // Todo: this should not be here, data source should not care about params
     const initializeDataSource = async (params, query) => {
+      if (!dataSource) {
+        setStudyInstanceUIDs([]);
+        return;
+      }
       await dataSource.initialize({
         params,
         query,
       });
-      setStudyInstanceUIDs(dataSource.getStudyInstanceUIDs({ params, query }));
+      const uids = dataSource.getStudyInstanceUIDs({ params, query });
+      setStudyInstanceUIDs(Array.isArray(uids) ? uids : uids ? [uids] : []);
     };
 
     initializeDataSource(params, query);
@@ -175,7 +180,7 @@ export default function ModeRoute({
   }, [studyInstanceUIDs, ExtensionDependenciesLoaded, dataSource, navigate]);
 
   useEffect(() => {
-    if (!ExtensionDependenciesLoaded || !studyInstanceUIDs?.length) {
+    if (!ExtensionDependenciesLoaded || !Array.isArray(studyInstanceUIDs)) {
       return;
     }
 
@@ -209,7 +214,7 @@ export default function ModeRoute({
         setRefresh(!refresh);
       }
     };
-    if (Array.isArray(studyInstanceUIDs) && studyInstanceUIDs[0]) {
+    if (Array.isArray(studyInstanceUIDs)) {
       retrieveLayoutData();
     }
     return () => {
@@ -218,7 +223,7 @@ export default function ModeRoute({
   }, [studyInstanceUIDs, ExtensionDependenciesLoaded]);
 
   useEffect(() => {
-    if (!layoutTemplateData.current || !ExtensionDependenciesLoaded || !studyInstanceUIDs?.length) {
+    if (!layoutTemplateData.current || !ExtensionDependenciesLoaded || !Array.isArray(studyInstanceUIDs)) {
       return;
     }
 
@@ -429,7 +434,7 @@ export default function ModeRoute({
     refresh,
   ]);
 
-  if (!studyInstanceUIDs || !layoutTemplateData.current || !ExtensionDependenciesLoaded) {
+  if (!Array.isArray(studyInstanceUIDs) || !layoutTemplateData.current || !ExtensionDependenciesLoaded) {
     return null;
   }
 

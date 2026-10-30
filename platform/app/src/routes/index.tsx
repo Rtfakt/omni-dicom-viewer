@@ -1,5 +1,6 @@
 import React from 'react';
 import { Routes, Route, Link, useNavigate } from 'react-router-dom';
+import { useTranslation, Trans } from 'react-i18next';
 import { ErrorBoundary } from '@ohif/ui-next';
 
 // Route Components
@@ -13,6 +14,7 @@ import Local from './Local';
 import Debug from './Debug';
 import NotFound from './NotFound';
 import buildModeRoutes from './buildModeRoutes';
+import ModeRoute from './Mode';
 import PrivateRoute from './PrivateRoute';
 import PropTypes from 'prop-types';
 import { routerBasename } from '../utils/publicUrl';
@@ -20,12 +22,20 @@ import { useAppConfig } from '@state';
 import { history } from '../utils/history';
 
 const NotFoundServer = ({
-  message = 'Unable to query for studies at this time. Check your data source configuration or network connection',
+  message,
+}: {
+  message?: string;
 }) => {
+  const { t } = useTranslation('StudyList');
   return (
     <div className="text-foreground absolute flex h-full w-full items-center justify-center">
       <div>
-        <h4>{message}</h4>
+        <h4>
+          {message ??
+            t(
+              'Unable to query for studies at this time. Check your data source configuration or network connection'
+            )}
+        </h4>
       </div>
     </div>
   );
@@ -38,26 +48,31 @@ NotFoundServer.propTypes = {
 const NotFoundStudy = () => {
   const [appConfig] = useAppConfig();
   const { showStudyList } = appConfig;
+  const { t } = useTranslation('StudyList');
 
   return (
     <div className="text-foreground absolute flex h-full w-full items-center justify-center">
       <div>
         <h4 data-cy="study-not-found-message">
-          One or more of the requested studies are not available at this time.
+          {t('One or more of the requested studies are not available at this time.')}
         </h4>
         {showStudyList && (
           <p
             className="mt-2"
             data-cy="return-to-study-list-message"
           >
-            Return to the{' '}
-            <Link
-              className="text-highlight"
-              to="/"
-            >
-              study list
-            </Link>{' '}
-            to select a different study to view.
+            <Trans
+              ns="StudyList"
+              i18nKey="Return to the study list to select a different study to view."
+              components={{
+                studyListLink: (
+                  <Link
+                    className="text-highlight"
+                    to="/worklist"
+                  />
+                ),
+              }}
+            />
           </p>
         )}
       </div>
@@ -85,7 +100,7 @@ const bakedInRoutes = [
   },
   {
     path: `/local`,
-    children: Local.bind(null, { modePath: '' }), // navigate to the worklist
+    children: Local.bind(null, { modePath: 'viewer/dicomlocal' }),
   },
   {
     path: `/localbasic`,
@@ -126,18 +141,39 @@ const createRoutes = ({
 
   const workListVariant = customizationService.getCustomization('workList.variant');
   const WorkListComponent = workListVariant === 'legacy' ? LegacyWorkList : WorkList;
+  const hasDicomLocal = dataSources.some(dataSource => dataSource.sourceName === 'dicomlocal');
+  const defaultViewerMode = modes.find(mode => mode.routeName === 'viewer');
+  const useEmptyViewerStart = Boolean(hasDicomLocal && defaultViewerMode);
 
   const WorkListRoute = {
-    path: '/',
+    path: useEmptyViewerStart ? '/worklist' : '/',
     children: DataSourceWrapper,
     private: true,
     props: { children: WorkListComponent, servicesManager, extensionManager, commandsManager },
   };
 
+  const EmptyViewerRoute = useEmptyViewerStart
+    ? {
+        path: '/',
+        children: () => (
+          <ModeRoute
+            mode={defaultViewerMode}
+            dataSourceName="dicomlocal"
+            extensionManager={extensionManager}
+            servicesManager={servicesManager}
+            commandsManager={commandsManager}
+            hotkeysManager={hotkeysManager}
+          />
+        ),
+        private: true,
+      }
+    : null;
+
   const customRoutes = customizationService.getCustomization('routes.customRoutes');
 
   const allRoutes = [
     ...routes,
+    ...(EmptyViewerRoute ? [EmptyViewerRoute] : []),
     ...(showStudyList ? [WorkListRoute] : []),
     ...(customRoutes?.routes || []),
     ...bakedInRoutes,

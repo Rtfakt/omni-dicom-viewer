@@ -1,4 +1,11 @@
 {
   "No results.": "No results.",
-  "Not enough room to display this column": "Not enough room to display this column"
+  "Not enough room to display this column": "Not enough room to display this column",
+  "View": "View",
+  "rangeOfTotal": "{{start}}-{{end}} of {{total}}",
+  "perPage": "{{count}} per page",
+  "Rows per page": "Rows per page",
+  "Previous page": "Previous page",
+  "Next page": "Next page",
+  "Sort {{column}}": "Sort {{column}}"
 }

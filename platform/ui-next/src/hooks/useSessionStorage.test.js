@@ -1,6 +1,6 @@
 import { act } from 'react';
 import { renderHook } from '@testing-library/react';
-import useSessionStorage from './useSessionStorage';
+import useSessionStorage, { persistSessionStorageValue } from './useSessionStorage';
 
 const SESSION_STORAGE_KEY = 'test';
 
@@ -99,5 +99,39 @@ describe('Hook Session Storage', () => {
     const [hookStateToCompare] = result.current;
     expect(dataSessionStorage).toEqual(dataToCompareStr);
     expect(hookStateToCompare).toStrictEqual(dataToCompare);
+  });
+
+  it('persistSessionStorageValue updates sessionStorage and the unload-restore map', () => {
+    const { unmount } = renderHook(() =>
+      useSessionStorage({
+        key: SESSION_STORAGE_KEY,
+        defaultValue: { filters: [{ id: 'patient' }] },
+        clearOnUnload: true,
+      })
+    );
+
+    persistSessionStorageValue(SESSION_STORAGE_KEY, { filters: [], dataSources: 'dicomlocal' });
+
+    expect(JSON.parse(window.sessionStorage.getItem(SESSION_STORAGE_KEY) || '{}')).toEqual({
+      filters: [],
+      dataSources: 'dicomlocal',
+    });
+
+    act(() => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    expect(window.sessionStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
+
+    act(() => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    expect(JSON.parse(window.sessionStorage.getItem(SESSION_STORAGE_KEY) || '{}')).toEqual({
+      filters: [],
+      dataSources: 'dicomlocal',
+    });
+
+    unmount();
   });
 });

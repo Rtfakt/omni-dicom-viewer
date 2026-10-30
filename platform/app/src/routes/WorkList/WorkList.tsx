@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { useAppConfig } from '@state';
 import type { RunInput } from '@ohif/core/src/classes/CommandsManager';
@@ -37,6 +38,7 @@ export default function WorkList({
   commandsManager,
 }: Props) {
   const [appConfig] = useAppConfig();
+  const { t } = useTranslation('StudyList');
   const { customizationService } = servicesManager.services;
   const LoadingIndicatorProgress = customizationService.getCustomization(
     'ui.loadingIndicatorProgress'
@@ -50,8 +52,8 @@ export default function WorkList({
   const { sorting, pagination, filters, setSorting, setPagination, setFilters } =
     useStudyListStateSync();
 
-  // Default sorting if no URL state exists
-  const defaultSorting = useMemo(() => [{ id: 'studyDateTime', desc: true }], []);
+  // Alphabetical by patient name when the URL has no sort.
+  const defaultSorting = useMemo(() => [{ id: 'patient', desc: false }], []);
 
   const [selected, setSelected] = useState<StudyRow | null>(null);
 
@@ -101,9 +103,9 @@ export default function WorkList({
   }, [customizationService]);
 
   const logoComponent = appConfig?.whiteLabeling?.createLogoComponentFn?.(React) ?? (
-    <Icons.OHIFLogoHorizontal
-      aria-label="OHIF logo"
-      className="h-[22px] w-[232px]"
+    <Icons.OmniLogoHorizontal
+      aria-label="Omni DICOM Viewer logo"
+      className="h-[28px] w-[168px]"
     />
   );
 
@@ -158,7 +160,7 @@ export default function WorkList({
                   <div className="h-8 w-8" />
                 )
               }
-              title={'Study List'}
+              title={t('StudyList')}
               onStudyDoubleClick={studyDoubleClickCommand ? onStudyDoubleClick : undefined}
               onSelectionChange={sel => setSelected((sel as StudyRow[])[0] ?? null)}
               toolbarLeftComponent={logoComponent}
@@ -185,4 +187,3 @@ export default function WorkList({
     </div>
   );
 }
-

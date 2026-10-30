@@ -1,4 +1,5 @@
 import { id } from './id';
+import i18n from 'i18next';
 import initWorkflowSteps from './initWorkflowSteps';
 import initToolGroups from './initToolGroups';
 import toolbarButtons from './toolbarButtons';
@@ -33,7 +34,7 @@ function modeFactory({ modeConfiguration }) {
   return {
     id,
     routeName: 'dynamic-volume',
-    displayName: 'Preclinical 4D',
+    displayName: i18n.t('Modes:Preclinical 4D'),
     onModeEnter: function ({ servicesManager, extensionManager, commandsManager }: withAppTypes) {
       const {
         measurementService,

@@ -1,4 +1,5 @@
 import AboutModal from './AboutModal.json';
+import AI from './AI.json';
 import AppearanceModal from './AppearanceModal.json';
 import Buttons from './Buttons.json';
 import CineDialog from './CineDialog.json';
@@ -38,6 +39,7 @@ import EncapsulatedDocument from './EncapsulatedDocument.json';
 export default {
   'en-US': {
     AboutModal,
+    AI,
     AppearanceModal,
     Buttons,
     CineDialog,

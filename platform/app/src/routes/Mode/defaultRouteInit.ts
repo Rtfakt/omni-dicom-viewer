@@ -23,8 +23,13 @@ export async function defaultRouteInit(
   hangingProtocolId,
   stageIndex
 ) {
-  const { displaySetService, hangingProtocolService, uiNotificationService, customizationService } =
-    servicesManager.services;
+  const {
+    displaySetService,
+    hangingProtocolService,
+    uiNotificationService,
+    customizationService,
+    viewportGridService,
+  } = servicesManager.services;
   /**
    * Function to apply the hanging protocol when the minimum number of display sets were
    * received or all display sets retrieval were completed
@@ -41,11 +46,18 @@ export async function defaultRouteInit(
     }
     const sortedDisplaySets = [...displaySets].sort(sortCriteria);
 
-    // Gets the studies list to use
-    const studies = getStudies(studyInstanceUIDs, sortedDisplaySets);
+    // Gets the studies list to use. UIDs that are not in the metadata store yet
+    // are omitted; fall back to the studies already represented by display sets.
+    const studies = (getStudies(studyInstanceUIDs, sortedDisplaySets) || []).filter(Boolean);
 
     // study being displayed, and is thus the "active" study.
     const activeStudy = studies[0];
+
+    // A missing study here is what makes hanging-protocol matching throw while
+    // reading StudyInstanceUID. Wait for a later retrieve instead of crashing.
+    if (!activeStudy) {
+      return;
+    }
 
     // run the hanging protocol matching on the displaySets with the predefined
     // hanging protocol in the mode configuration
@@ -55,6 +67,19 @@ export async function defaultRouteInit(
   }
 
   const unsubscriptions = [];
+
+  if (!studyInstanceUIDs?.length) {
+    viewportGridService.setLayout({
+      numRows: 1,
+      numCols: 1,
+      findOrCreateViewport: () => ({
+        displaySetInstanceUIDs: [],
+        viewportOptions: {},
+      }),
+    });
+    return unsubscriptions;
+  }
+
   const issuedWarningSeries = [];
   const { unsubscribe: instanceAddedUnsubscribe } = DicomMetadataStore.subscribe(
     DicomMetadataStore.EVENTS.INSTANCES_ADDED,

@@ -1,13 +1,15 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { FooterAction } from '@ohif/ui-next';
 
 export function UntrackSeriesModal({ hide, onConfirm, message }) {
+  const { t } = useTranslation('MeasurementTable');
   return (
     <div className="text-foreground text-[13px]">
       <div>
         <p>{message}</p>
         <p className="mt-2">
-          This action cannot be undone and will delete all your existing measurements.
+          {t('This action cannot be undone and will delete all your existing measurements.')}
         </p>
       </div>
       <FooterAction className="mt-4">
@@ -16,7 +18,7 @@ export function UntrackSeriesModal({ hide, onConfirm, message }) {
             dataCY="untracked-series-modal-cancel-button"
             onClick={hide}
           >
-            Cancel
+            {t('Cancel')}
           </FooterAction.Secondary>
           <FooterAction.Primary
             dataCY="untracked-series-modal-confirm-button"
@@ -25,7 +27,7 @@ export function UntrackSeriesModal({ hide, onConfirm, message }) {
               hide();
             }}
           >
-            Untrack
+            {t('Untrack')}
           </FooterAction.Primary>
         </FooterAction.Right>
       </FooterAction>

@@ -1,7 +1,7 @@
 {
-  "name": "OHIF Viewer",
-  "short_name": "Viewer",
-  "description": "OHIF Viewer",
+  "name": "Omni DICOM Viewer",
+  "short_name": "Omni",
+  "description": "Omni DICOM Viewer",
   "dir": "auto",
   "lang": "en-US",
   "orientation": "any",

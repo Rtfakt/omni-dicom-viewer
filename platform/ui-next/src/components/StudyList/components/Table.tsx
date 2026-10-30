@@ -108,7 +108,7 @@ function TableContent({
   loadingComponent?: ReactNode;
   onStudyDoubleClick?: TableProps['onStudyDoubleClick'];
 }) {
-  const { t } = useTranslation('StudyList');
+  const { t } = useTranslation(['StudyList', 'Common']);
   const { table } = useDataTable<StudyRow>();
   const modalityOptions = useMemo(() => {
     const rows = (table.options?.data as StudyRow[]) ?? [];
@@ -148,9 +148,9 @@ function TableContent({
                     variant="ghost"
                     size="sm"
                     onClick={() => table.setColumnFilters([])}
-                    aria-label="Reset filters"
+                    aria-label={t('Reset filters')}
                   >
-                    Reset
+                    {t('Reset', { ns: 'Common' })}
                   </Button>
                 </div>
               );
@@ -189,7 +189,7 @@ function TableContent({
                   <InputMultiSelect.Field>
                     <InputMultiSelect.Summary />
                     <InputMultiSelect.Input
-                      ariaLabel="Filter Modalities"
+                      ariaLabel={t('Filter Modalities')}
                       placeholder=""
                     />
                   </InputMultiSelect.Field>

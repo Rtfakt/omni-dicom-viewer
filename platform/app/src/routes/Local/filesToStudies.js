@@ -14,9 +14,13 @@ const processFile = async file => {
   }
 };
 
+const SKIP_NAMES = new Set(['.DS_Store', 'Thumbs.db']);
+
 export default async function filesToStudies(files) {
-  const processFilesPromises = files.map(processFile);
+  const processFilesPromises = files
+    .filter(file => file && file.size > 0 && !SKIP_NAMES.has(file.name))
+    .map(processFile);
   await Promise.all(processFilesPromises);
 
-  return DicomMetadataStore.getStudyInstanceUIDs();
+  return DicomMetadataStore.getStudyInstanceUIDs().filter(Boolean);
 }

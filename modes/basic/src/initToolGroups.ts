@@ -20,20 +20,33 @@ function initDefaultToolGroup(extensionManager, toolGroupService, commandsManage
   const tools = {
     active: [
       {
-        toolName: toolNames.WindowLevel,
-        bindings: [{ mouseButton: Enums.MouseBindings.Primary }],
+        toolName: toolNames.StackScroll,
+        bindings: [
+          { mouseButton: Enums.MouseBindings.Primary },
+          { mouseButton: Enums.MouseBindings.Wheel },
+          { numTouchPoints: 3 },
+        ],
       },
       {
-        toolName: toolNames.Pan,
+        toolName: toolNames.WindowLevel,
         bindings: [{ mouseButton: Enums.MouseBindings.Auxiliary }],
       },
       {
-        toolName: toolNames.Zoom,
-        bindings: [{ mouseButton: Enums.MouseBindings.Secondary }, { numTouchPoints: 2 }],
+        toolName: toolNames.Pan,
+        bindings: [
+          { mouseButton: Enums.MouseBindings.Primary, modifierKey: Enums.KeyboardBindings.Shift },
+        ],
       },
       {
-        toolName: toolNames.StackScroll,
-        bindings: [{ mouseButton: Enums.MouseBindings.Wheel }, { numTouchPoints: 3 }],
+        toolName: toolNames.Zoom,
+        bindings: [
+          { mouseButton: Enums.MouseBindings.Secondary },
+          {
+            mouseButton: Enums.MouseBindings.Wheel,
+            modifierKey: Enums.KeyboardBindings.Ctrl ?? Enums.KeyboardBindings.Control ?? 17,
+          },
+          { numTouchPoints: 2 },
+        ],
       },
     ],
     passive: [
@@ -114,33 +127,33 @@ function initSRToolGroup(extensionManager, toolGroupService) {
   const tools = {
     active: [
       {
-        toolName: toolNames.WindowLevel,
+        toolName: toolNames.StackScroll,
         bindings: [
-          {
-            mouseButton: Enums.MouseBindings.Primary,
-          },
+          { mouseButton: Enums.MouseBindings.Primary },
+          { mouseButton: Enums.MouseBindings.Wheel },
+          { numTouchPoints: 3 },
         ],
+      },
+      {
+        toolName: toolNames.WindowLevel,
+        bindings: [{ mouseButton: Enums.MouseBindings.Auxiliary }],
       },
       {
         toolName: toolNames.Pan,
         bindings: [
-          {
-            mouseButton: Enums.MouseBindings.Auxiliary,
-          },
+          { mouseButton: Enums.MouseBindings.Primary, modifierKey: Enums.KeyboardBindings.Shift },
         ],
       },
       {
         toolName: toolNames.Zoom,
         bindings: [
+          { mouseButton: Enums.MouseBindings.Secondary },
           {
-            mouseButton: Enums.MouseBindings.Secondary,
+            mouseButton: Enums.MouseBindings.Wheel,
+            modifierKey: Enums.KeyboardBindings.Ctrl ?? Enums.KeyboardBindings.Control ?? 17,
           },
           { numTouchPoints: 2 },
         ],
-      },
-      {
-        toolName: toolNames.StackScroll,
-        bindings: [{ mouseButton: Enums.MouseBindings.Wheel }, { numTouchPoints: 3 }],
       },
     ],
     passive: [
@@ -178,20 +191,33 @@ function initMPRToolGroup(extensionManager, toolGroupService, commandsManager) {
   const tools = {
     active: [
       {
-        toolName: toolNames.WindowLevel,
-        bindings: [{ mouseButton: Enums.MouseBindings.Primary }],
+        toolName: toolNames.StackScroll,
+        bindings: [
+          { mouseButton: Enums.MouseBindings.Primary },
+          { mouseButton: Enums.MouseBindings.Wheel },
+          { numTouchPoints: 3 },
+        ],
       },
       {
-        toolName: toolNames.Pan,
+        toolName: toolNames.WindowLevel,
         bindings: [{ mouseButton: Enums.MouseBindings.Auxiliary }],
       },
       {
-        toolName: toolNames.Zoom,
-        bindings: [{ mouseButton: Enums.MouseBindings.Secondary }, { numTouchPoints: 2 }],
+        toolName: toolNames.Pan,
+        bindings: [
+          { mouseButton: Enums.MouseBindings.Primary, modifierKey: Enums.KeyboardBindings.Shift },
+        ],
       },
       {
-        toolName: toolNames.StackScroll,
-        bindings: [{ mouseButton: Enums.MouseBindings.Wheel }, { numTouchPoints: 3 }],
+        toolName: toolNames.Zoom,
+        bindings: [
+          { mouseButton: Enums.MouseBindings.Secondary },
+          {
+            mouseButton: Enums.MouseBindings.Wheel,
+            modifierKey: Enums.KeyboardBindings.Ctrl ?? Enums.KeyboardBindings.Control ?? 17,
+          },
+          { numTouchPoints: 2 },
+        ],
       },
     ],
     passive: [

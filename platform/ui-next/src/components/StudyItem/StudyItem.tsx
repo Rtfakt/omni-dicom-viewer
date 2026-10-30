@@ -1,6 +1,5 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import classnames from 'classnames';
 import { ThumbnailList } from '../ThumbnailList';
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../Accordion';
@@ -9,10 +8,12 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '../Tooltip';
 const StudyItem = ({
   date,
   description,
+  patientName,
+  patientBirthDate,
   numInstances,
   modalities,
-  isActive,
   onClick,
+  onExpandedChange,
   isExpanded,
   displaySets,
   activeDisplaySetInstanceUIDs,
@@ -24,56 +25,63 @@ const StudyItem = ({
   StudyMenuItems,
   StudyInstanceUID,
 }: withAppTypes) => {
+  const patientSummary = [patientName, patientBirthDate].filter(Boolean).join(', ');
+
   return (
     <Accordion
       type="single"
       collapsible
-      onClick={onClick}
-      onKeyDown={() => {}}
-      role="button"
-      tabIndex={0}
-      defaultValue={isActive ? 'study-item' : undefined}
+      value={isExpanded ? 'study-item' : ''}
+      onValueChange={value => onExpandedChange?.(value === 'study-item')}
     >
       <AccordionItem value="study-item">
-        <AccordionTrigger className={classnames('hover:bg-accent bg-popover group w-full rounded')}>
-          <div className="flex h-[40px] w-full flex-row overflow-hidden">
-            <div className="flex w-full flex-row items-center justify-between">
-              <div className="flex min-w-0 flex-col items-start text-[13px]">
+        <div className="hover:bg-accent bg-popover flex h-[40px] w-full items-center overflow-hidden rounded">
+          <button
+            type="button"
+            className="flex h-full min-w-0 flex-1 flex-row items-center justify-between px-2 text-left"
+            onClick={onClick}
+          >
+            <div className="flex min-w-0 flex-col items-start text-[13px]">
+              {patientSummary && (
                 <Tooltip>
-                  <TooltipContent>{date}</TooltipContent>
+                  <TooltipContent>{patientSummary}</TooltipContent>
                   <TooltipTrigger
                     className="w-full"
                     asChild
                   >
-                    <div className="text-foreground h-[18px] w-full max-w-[160px] overflow-hidden truncate whitespace-nowrap text-left">
-                      {date}
+                    <div className="text-foreground h-[18px] w-full overflow-hidden truncate whitespace-nowrap text-left">
+                      {patientSummary}
                     </div>
                   </TooltipTrigger>
                 </Tooltip>
-                <Tooltip>
-                  <TooltipContent>{description}</TooltipContent>
-                  <TooltipTrigger
-                    className="w-full"
-                    asChild
-                  >
-                    <div className="text-muted-foreground h-[18px] w-full overflow-hidden truncate whitespace-nowrap text-left">
-                      {description}
-                    </div>
-                  </TooltipTrigger>
-                </Tooltip>
-              </div>
-              <div className="text-muted-foreground flex flex-col items-end pl-[10px] text-[12px]">
-                <div className="max-w-[150px] overflow-hidden text-ellipsis">{modalities}</div>
-                <div>{numInstances}</div>
-              </div>
-              {StudyMenuItems && (
-                <div className="ml-2 flex items-center">
-                  <StudyMenuItems StudyInstanceUID={StudyInstanceUID} />
-                </div>
               )}
+              <Tooltip>
+                <TooltipContent>{description || date}</TooltipContent>
+                <TooltipTrigger
+                  className="w-full"
+                  asChild
+                >
+                  <div className="text-muted-foreground h-[18px] w-full overflow-hidden truncate whitespace-nowrap text-left text-[11px]">
+                    {date}
+                  </div>
+                </TooltipTrigger>
+              </Tooltip>
             </div>
-          </div>
-        </AccordionTrigger>
+            <div className="text-muted-foreground flex flex-col items-end pl-[10px] text-[12px]">
+              <div className="max-w-[150px] overflow-hidden text-ellipsis">{modalities}</div>
+              <div>{numInstances}</div>
+            </div>
+          </button>
+          {StudyMenuItems && (
+            <div className="ml-2 flex items-center">
+              <StudyMenuItems StudyInstanceUID={StudyInstanceUID} />
+            </div>
+          )}
+          <AccordionTrigger
+            className="h-10 w-8 flex-none shrink-0 justify-center px-1 py-0"
+            aria-label="Toggle study"
+          />
+        </div>
         <AccordionContent
           onClick={event => {
             event.stopPropagation();
@@ -99,10 +107,13 @@ const StudyItem = ({
 StudyItem.propTypes = {
   date: PropTypes.string.isRequired,
   description: PropTypes.string,
+  patientName: PropTypes.string,
+  patientBirthDate: PropTypes.string,
   modalities: PropTypes.string.isRequired,
   numInstances: PropTypes.number.isRequired,
   isActive: PropTypes.bool,
   onClick: PropTypes.func.isRequired,
+  onExpandedChange: PropTypes.func,
   isExpanded: PropTypes.bool,
   displaySets: PropTypes.array,
   activeDisplaySetInstanceUIDs: PropTypes.array,

@@ -30,13 +30,13 @@ const packageJsonPath = path.join(runningDirectory, 'package.json');
 
 try {
   const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8'));
-  if (packageJson.name !== 'ohif-monorepo-root') {
+  if (packageJson.name !== 'omni-dicom-viewer') {
     console.log(packageJson);
-    console.log(chalk.red('ohif-cli must run from the root of the OHIF platform'));
+    console.log(chalk.red('ohif-cli must run from the root of the Omni DICOM Viewer platform'));
     process.exit(1);
   }
 } catch (error) {
-  console.log(chalk.red('ohif-cli must run from the root of the OHIF platform'));
+  console.log(chalk.red('ohif-cli must run from the root of the Omni DICOM Viewer platform'));
   process.exit(1);
 }
 

@@ -36,6 +36,11 @@ interface HeaderProps {
    * its separator with it.
    */
   RightSide?: ReactNode[];
+  /**
+   * Content immediately after the logo, outside the return-to-worklist click
+   * target — used for the current viewer mode name and its menu.
+   */
+  LogoAdjacent?: ReactNode;
 }
 
 function Header({
@@ -47,6 +52,7 @@ function Header({
   WhiteLabeling,
   RightSide = [],
   Secondary,
+  LogoAdjacent,
   ...props
 }: HeaderProps): ReactNode {
   const onClickReturn = () => {
@@ -65,7 +71,7 @@ function Header({
         {...props}
       >
         <div className="relative h-[48px] items-center">
-          <div className="absolute left-0 top-1/2 flex -translate-y-1/2 items-center">
+          <div className="absolute left-0 top-1/2 z-10 flex -translate-y-1/2 items-center">
             <div
               className={classNames(
                 'mr-3 inline-flex items-center',
@@ -76,11 +82,19 @@ function Header({
             >
               {isReturnEnabled && <Icons.ArrowLeft className="text-primary ml-1 h-7 w-7" />}
               <div className="ml-1">
-                {WhiteLabeling?.createLogoComponentFn?.(React, props) || <Icons.OHIFLogo />}
+                {WhiteLabeling?.createLogoComponentFn?.(React, props) || <Icons.OmniLogo />}
               </div>
             </div>
+            {LogoAdjacent}
           </div>
-          <div className="absolute top-1/2 left-[250px] h-8 -translate-y-1/2">{Secondary}</div>
+          <div
+            className={classNames(
+              'absolute top-1/2 h-8 -translate-y-1/2',
+              LogoAdjacent ? 'left-[360px]' : 'left-[250px]'
+            )}
+          >
+            {Secondary}
+          </div>
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transform">
             <div className="flex items-center justify-center space-x-2">{children}</div>
           </div>

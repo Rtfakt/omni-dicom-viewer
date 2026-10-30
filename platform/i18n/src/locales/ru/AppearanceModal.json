@@ -1,0 +1,12 @@
+{
+  "Appearance": "Внешний вид",
+  "Theme": "Тема",
+  "Default Theme": "Тональная: OHIF Blue",
+  "Custom": "Пользовательская",
+  "Custom Theme": "Пользовательская тема",
+  "Hide": "Скрыть",
+  "Apply": "Применить",
+  "Clear": "Очистить",
+  "No valid theme tokens found": "Корректные токены темы не найдены. Ожидаются строки вида --primary: 220 90% 60%",
+  "Paste your custom theme color tokens here": "Вставьте сюда токены цветов вашей темы"
+}

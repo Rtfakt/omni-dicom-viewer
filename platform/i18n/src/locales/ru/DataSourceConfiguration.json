@@ -20,5 +20,9 @@
   "Select Data set": "Выберите набор данных",
   "Select DICOM store": "Выберите DICOM-хранилище",
   "Select Location": "Выберите местоположение",
-  "Select Project": "Выберите проект"
+  "Select Project": "Выберите проект",
+  "Data Source Connection Error": "Ошибка подключения к источнику данных",
+  "Please ensure the following data source is configured correctly or is running:": "Убедитесь, что указанный источник данных настроен правильно и доступен:",
+  "Error:": "Ошибка:",
+  "Retry": "Повторить"
 }

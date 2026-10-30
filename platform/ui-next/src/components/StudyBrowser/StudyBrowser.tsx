@@ -14,6 +14,7 @@ const StudyBrowser = ({
   expandedStudyInstanceUIDs,
   onClickTab = noop,
   onClickStudy = noop,
+  onStudyExpandedChange = noop,
   onClickThumbnail = noop,
   onDoubleClickThumbnail = noop,
   onClickUntrack = noop,
@@ -30,19 +31,31 @@ const StudyBrowser = ({
       ? viewPresets.filter(preset => preset.selected)[0]?.id
       : 'thumbnails';
     return tabData?.studies?.map(
-      ({ studyInstanceUid, date, description, numInstances, modalities, displaySets }) => {
+      ({
+        studyInstanceUid,
+        date,
+        description,
+        numInstances,
+        modalities,
+        displaySets,
+        patientName,
+        patientBirthDate,
+      }) => {
         const isExpanded = expandedStudyInstanceUIDs.includes(studyInstanceUid);
         return (
           <React.Fragment key={studyInstanceUid}>
             <StudyItem
               date={date}
               description={description}
+              patientName={patientName}
+              patientBirthDate={patientBirthDate}
               numInstances={numInstances}
               isExpanded={isExpanded}
               displaySets={displaySets}
               modalities={modalities}
               isActive={isExpanded}
               onClick={() => onClickStudy(studyInstanceUid)}
+              onExpandedChange={expanded => onStudyExpandedChange(studyInstanceUid, expanded)}
               onClickThumbnail={onClickThumbnail}
               onDoubleClickThumbnail={onDoubleClickThumbnail}
               onClickUntrack={onClickUntrack}
@@ -88,6 +101,7 @@ const StudyBrowser = ({
 StudyBrowser.propTypes = {
   onClickTab: PropTypes.func.isRequired,
   onClickStudy: PropTypes.func,
+  onStudyExpandedChange: PropTypes.func,
   onClickThumbnail: PropTypes.func,
   onDoubleClickThumbnail: PropTypes.func,
   onClickUntrack: PropTypes.func,
@@ -102,6 +116,8 @@ StudyBrowser.propTypes = {
         PropTypes.shape({
           studyInstanceUid: PropTypes.string.isRequired,
           date: PropTypes.string,
+          patientName: PropTypes.string,
+          patientBirthDate: PropTypes.string,
           numInstances: PropTypes.number,
           modalities: PropTypes.string,
           description: PropTypes.string,
