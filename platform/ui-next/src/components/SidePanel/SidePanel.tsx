@@ -14,6 +14,20 @@ import { Separator } from '../Separator';
  * @property {number} collapsedInsideBorderSize - the width of the space between the collapsed side panel content and the viewport grid
  * @property {number} collapsedOutsideBorderSize - the width of the space between the collapsed side panel content and the edge of the browser window
  */
+/**
+ * Props handed to a `renderHeader` implementation. The header owns only the
+ * strip; the panel still decides which tab's content is rendered, so a custom
+ * header selects a tab through `onSelectTab`.
+ */
+export type SidePanelHeaderProps = {
+  side: 'left' | 'right';
+  tabs: any[];
+  activeTabIndex: number;
+  isExpanded: boolean;
+  onSelectTab: (tabIndex: number) => void;
+  onToggle: () => void;
+};
+
 type SidePanelProps = {
   side: 'left' | 'right';
   className: string;
@@ -28,6 +42,14 @@ type SidePanelProps = {
   collapsedInsideBorderSize: number;
   collapsedOutsideBorderSize: number;
   tabs: any;
+  /**
+   * Replaces the built-in tab strip. Used when the tab set is better expressed
+   * as labels and a menu than as a row of icons (e.g. a workspace panel that
+   * has its own views). Collapsing/expanding still goes through `onToggle`, and
+   * the component must keep that control reachable — otherwise the panel can
+   * never be closed.
+   */
+  renderHeader?: (props: SidePanelHeaderProps) => React.ReactNode;
 };
 
 type StyleMap = {
@@ -195,6 +217,7 @@ const SidePanel = ({
   expandedInsideBorderSize = 4,
   collapsedInsideBorderSize = 8,
   collapsedOutsideBorderSize = 4,
+  renderHeader,
 }: SidePanelProps) => {
   const [panelOpen, setPanelOpen] = useState(isExpanded);
   const [activeTabIndex, setActiveTabIndex] = useState(activeTabIndexProp ?? 0);
@@ -439,7 +462,49 @@ const SidePanel = ({
     );
   };
 
+  const getCustomHeaderComponent = () => {
+    const HeaderComponent = renderHeader;
+
+    return (
+      <>
+        {getCloseIcon()}
+        {/*
+          The close icon is absolutely positioned on the inner edge, so the
+          header content is inset past it (its width is `closeIconWidth`).
+          Height is a minimum: a custom header may wrap a label onto two lines.
+        */}
+        <div
+          className={classnames(
+            'bg-muted flex min-h-[40px] flex-shrink-0 select-none items-stretch rounded-t py-1',
+            side === 'left' ? 'pl-2 pr-[30px]' : 'pl-[30px] pr-2'
+          )}
+        >
+          {/* Rendered as an element, not called: the header is a component and
+              brings its own hooks (translations), which must not be folded into
+              this component's hook list — they would be skipped on collapse. */}
+          <HeaderComponent
+            side={side}
+            tabs={tabs}
+            activeTabIndex={activeTabIndex}
+            isExpanded={panelOpen}
+            onSelectTab={tabIndex => updateActiveTabIndex(tabIndex)}
+            onToggle={() => updatePanelOpen(!panelOpen)}
+          />
+        </div>
+        <Separator
+          orientation="horizontal"
+          className="bg-background"
+          thickness="2px"
+        />
+      </>
+    );
+  };
+
   const getOpenStateComponent = () => {
+    if (renderHeader) {
+      return getCustomHeaderComponent();
+    }
+
     return (
       <>
         <div className="bg-muted flex h-[40px] flex-shrink-0 select-none rounded-t p-2">

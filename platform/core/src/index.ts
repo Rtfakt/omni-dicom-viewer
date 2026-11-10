@@ -146,5 +146,6 @@ export { OHIF };
 
 export type { Types };
 export type { SortDisplaySetsCopyOptions } from './utils/sortStudy';
+export { hotkeysForButton, formatHotkeyKeys, applyToolbarHotkey } from './utils/toolbarHotkeys';
 
 export default OHIF;

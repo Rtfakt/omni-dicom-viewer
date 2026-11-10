@@ -22,6 +22,7 @@ export class HotkeysManager {
 
   public static EVENTS: Record<string, string> = {
     HOTKEY_PRESSED: 'event::hotkeysManager:hotkeyPressed',
+    HOTKEYS_CHANGED: 'event::hotkeysManager:hotkeysChanged',
   };
   public EVENTS: Record<string, string>;
   public listeners: Record<string, Array<{ id: string; callback: (data: unknown) => void }> | undefined> = {};
@@ -107,6 +108,9 @@ export class HotkeysManager {
     try {
       const definitions = this.getValidDefinitions(hotkeyDefinitions);
       definitions.forEach(definition => this.registerHotkeys(definition));
+      this._broadcastEvent(HotkeysManager.EVENTS.HOTKEYS_CHANGED, {
+        hotkeyDefinitions: this.hotkeyDefinitions,
+      });
     } catch (error) {
       const { uiNotificationService } = this._servicesManager.services;
       uiNotificationService.show({

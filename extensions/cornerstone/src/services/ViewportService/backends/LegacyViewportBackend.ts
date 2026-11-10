@@ -21,6 +21,46 @@ import { DataIdRegistry } from './dataIdRegistry';
 const WITH_ORIENTATION = { withNavigation: true, withOrientation: true };
 
 /**
+ * Applies a captured view presentation to a legacy viewport.
+ *
+ * `Viewport.setViewPresentation` handles zoom/pan/rotation itself, but its flip
+ * branch is one-way: it only calls `flip()` when the stored flag differs from the
+ * current one, and `flip()` *toggles* — so it can turn a flip on but can never
+ * turn one off. Restoring `flipHorizontal: false` onto a viewport the hanging
+ * protocol flipped would therefore leave it flipped. Flips are applied here
+ * explicitly, in both directions, and left out of the stored-presentation call.
+ */
+function applyLegacyViewPresentation(
+  vp: Types.IStackViewport | Types.IVolumeViewport,
+  viewPresentation: Types.ViewPresentation
+): void {
+  const { flipHorizontal, flipVertical, ...rest } = viewPresentation;
+
+  // Zoom/pan/rotation only; flips are handled separately below.
+  vp.setViewPresentation?.(rest as Types.ViewPresentation);
+
+  if (flipHorizontal === undefined && flipVertical === undefined) {
+    return;
+  }
+
+  const camera = vp.getCamera?.();
+  if (!camera) {
+    return;
+  }
+
+  const flip: { flipHorizontal?: boolean; flipVertical?: boolean } = {};
+  if (flipHorizontal !== undefined && flipHorizontal !== camera.flipHorizontal) {
+    flip.flipHorizontal = flipHorizontal;
+  }
+  if (flipVertical !== undefined && flipVertical !== camera.flipVertical) {
+    flip.flipVertical = flipVertical;
+  }
+  if (Object.keys(flip).length > 0) {
+    vp.setCamera?.(flip as Parameters<typeof vp.setCamera>[0]);
+  }
+}
+
+/**
  * Legacy (default) viewport backend. Selected when `appConfig.useNextViewports`
  * is off. Routing mirrors today's CornerstoneViewportService._setDisplaySets legacy
  * branch exactly (dispatch by runtime cornerstone viewport type) and delegates the
@@ -88,10 +128,11 @@ export class LegacyViewportBackend implements IViewportBackend {
 
     await viewport.setStack(imageIds, initialImageIndex);
     viewport.setProperties({ ...properties });
-    this.service.setPresentations(viewport.id, presentations);
 
-    await this.service._addOverlayRepresentations(overlayProcessingResults);
-
+    // Apply the hanging-protocol-derived view options BEFORE the persisted
+    // presentations, so a view the user already rotated/flipped is restored on top
+    // of these defaults rather than overwritten by them. (Volumes never apply these
+    // options at all — only the stack mount reads them.)
     if (displayArea) {
       viewport.setDisplayArea(displayArea as Types.DisplayArea);
     }
@@ -101,6 +142,10 @@ export class LegacyViewportBackend implements IViewportBackend {
     if (flipHorizontal) {
       viewport.setCamera({ flipHorizontal: true });
     }
+
+    this.service.setPresentations(viewport.id, presentations);
+
+    await this.service._addOverlayRepresentations(overlayProcessingResults);
   }
 
   async mountVolumes(): Promise<boolean> {
@@ -201,7 +246,21 @@ export class LegacyViewportBackend implements IViewportBackend {
     return {
       viewportType: viewportInfo.getViewportType(),
       viewReference: isVolume3DViewportType(csViewport) ? null : vp.getViewReference(),
-      viewPresentation: vp.getViewPresentation({ pan: true, zoom: true }),
+      // Capture the user's rotation and flips together with pan/zoom. They are the
+      // same kind of view-level state and are restored through the same
+      // setViewPresentation() call, so narrowing the selector to pan/zoom silently
+      // dropped them: flip/rotate a stack, close (or swap) it, and it came back
+      // upside down. The selector stays explicit so displayArea/aspectRatio are
+      // still NOT part of a position presentation — displayArea is viewport option
+      // state reapplied on mount, and restoring it here would fight the hanging
+      // protocol.
+      viewPresentation: vp.getViewPresentation({
+        pan: true,
+        zoom: true,
+        rotation: true,
+        flipHorizontal: true,
+        flipVertical: true,
+      }),
       viewportId,
     };
   }
@@ -225,7 +284,7 @@ export class LegacyViewportBackend implements IViewportBackend {
 
     const viewPresentation = positionPresentation?.viewPresentation;
     if (viewPresentation) {
-      vp.setViewPresentation(viewPresentation);
+      applyLegacyViewPresentation(vp, viewPresentation);
     }
   }
 

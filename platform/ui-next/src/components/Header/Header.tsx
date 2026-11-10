@@ -8,6 +8,9 @@ import {
   Icons,
   Button,
   ToolButton,
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
 } from '../';
 import { IconPresentationProvider } from '@ohif/ui-next';
 
@@ -41,6 +44,10 @@ interface HeaderProps {
    * target — used for the current viewer mode name and its menu.
    */
   LogoAdjacent?: ReactNode;
+  /** Hover label for the logo/back control that leaves the viewer. */
+  returnTooltip?: string;
+  /** Hover label for the settings menu button. */
+  menuButtonTooltip?: string;
 }
 
 function Header({
@@ -53,6 +60,8 @@ function Header({
   RightSide = [],
   Secondary,
   LogoAdjacent,
+  returnTooltip,
+  menuButtonTooltip,
   ...props
 }: HeaderProps): ReactNode {
   const onClickReturn = () => {
@@ -70,35 +79,44 @@ function Header({
         isSticky={isSticky}
         {...props}
       >
-        <div className="relative h-[48px] items-center">
-          <div className="absolute left-0 top-1/2 z-10 flex -translate-y-1/2 items-center">
-            <div
-              className={classNames(
-                'mr-3 inline-flex items-center',
-                isReturnEnabled && 'cursor-pointer'
-              )}
-              onClick={onClickReturn}
-              data-cy="return-to-work-list"
-            >
-              {isReturnEnabled && <Icons.ArrowLeft className="text-primary ml-1 h-7 w-7" />}
-              <div className="ml-1">
-                {WhiteLabeling?.createLogoComponentFn?.(React, props) || <Icons.OmniLogo />}
-              </div>
-            </div>
+        <div className="flex h-[48px] items-center">
+          <div className="z-10 flex shrink-0 items-center">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div
+                  className={classNames(
+                    'mr-3 inline-flex items-center',
+                    isReturnEnabled && 'cursor-pointer'
+                  )}
+                  onClick={onClickReturn}
+                  data-cy="return-to-work-list"
+                  aria-label={returnTooltip}
+                  role={isReturnEnabled ? 'button' : undefined}
+                >
+                  {isReturnEnabled && <Icons.ArrowLeft className="text-primary ml-1 h-7 w-7" />}
+                  <div className="ml-1">
+                    {WhiteLabeling?.createLogoComponentFn?.(React, props) || <Icons.OmniLogo />}
+                  </div>
+                </div>
+              </TooltipTrigger>
+              {returnTooltip ? (
+                <TooltipContent side="bottom">
+                  <div className="text-sm">{returnTooltip}</div>
+                </TooltipContent>
+              ) : null}
+            </Tooltip>
             {LogoAdjacent}
           </div>
-          <div
-            className={classNames(
-              'absolute top-1/2 h-8 -translate-y-1/2',
-              LogoAdjacent ? 'left-[360px]' : 'left-[250px]'
-            )}
-          >
-            {Secondary}
+          <div className="ohif-scrollbar min-w-0 flex-1 overflow-auto">
+            <div
+              className="flex items-center justify-center gap-1 px-1"
+              style={{ width: 'max-content', minWidth: '100%' }}
+            >
+              {Secondary}
+              {children}
+            </div>
           </div>
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transform">
-            <div className="flex items-center justify-center space-x-2">{children}</div>
-          </div>
-          <div className="absolute right-0 top-1/2 flex -translate-y-1/2 select-none items-center">
+          <div className="z-10 flex shrink-0 select-none items-center">
             {RightSide.map((item, index) => (
               // The separator is an `::after` so that `empty:hidden` can drop
               // the whole slot — separator included — when the item rendered
@@ -112,15 +130,25 @@ function Header({
             ))}
             <div className="flex-shrink-0">
               <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-primary hover:bg-muted mt-2 h-full w-full"
-                  >
-                    <Icons.GearSettings />
-                  </Button>
-                </DropdownMenuTrigger>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="text-primary hover:bg-muted h-10 w-10"
+                        aria-label={menuButtonTooltip}
+                      >
+                        <Icons.GearSettings />
+                      </Button>
+                    </DropdownMenuTrigger>
+                  </TooltipTrigger>
+                  {menuButtonTooltip ? (
+                    <TooltipContent side="bottom">
+                      <div className="text-sm">{menuButtonTooltip}</div>
+                    </TooltipContent>
+                  ) : null}
+                </Tooltip>
                 <DropdownMenuContent align="end">
                   {menuOptions.map((option, index) => {
                     const IconComponent = option.icon

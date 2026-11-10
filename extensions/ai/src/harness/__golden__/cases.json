@@ -1,0 +1,199 @@
+{
+  "salt": "golden-salt-2026",
+  "cases": [
+    {
+      "name": "chest-2-views",
+      "fixture": "chest",
+      "profile": "conservative-1568",
+      "expected": {
+        "bundleId": "ffc886aa0b3f788195dfa0eccddf51ee49ed5a87ecd4dbf680679ff90b884ac8",
+        "images": {
+          "img_01.png": "6012479981f0ac136f9f536ce164c8e4e02c7a250e621214c9bd92b8c7dbfdf2",
+          "img_02.png": "01e8ad626e737f45add8e5df6e69651d9149037c24b00f89761d77d86e342469"
+        }
+      },
+      "truth": {
+        "viewPosition": "AP",
+        "bodyPart": "CHEST"
+      },
+      "report": {
+        "region": "Rо ОГК (обзорная прямая):",
+        "paragraphs": [
+          "Грудная клетка, две проекции: прямая и левая боковая. Легкие без очагово-инфильтративных теней; легочный рисунок не изменен; корни структурны; синусы свободны."
+        ],
+        "conclusion": "ЗАКЛЮЧЕНИЕ: Видимой патологии легких и плевральных полостей не выявлено.",
+        "findings": [
+          {
+            "statement": "Исследование выполнено в двух проекциях",
+            "factKeys": [
+              "study.seriesCount"
+            ],
+            "confidence": "high",
+            "basedOn": "derived"
+          },
+          {
+            "statement": "Прямая проекция грудной клетки",
+            "factKeys": [
+              "series.1.viewPosition",
+              "series.1.bodyPart"
+            ],
+            "confidence": "high",
+            "basedOn": "tag"
+          },
+          {
+            "statement": "Вторая проекция — левая боковая",
+            "factKeys": [
+              "series.2.viewPosition",
+              "series.2.laterality"
+            ],
+            "confidence": "high",
+            "basedOn": "tag"
+          }
+        ],
+        "limitations": []
+      }
+    },
+    {
+      "name": "knee-lateral-right-burned-in",
+      "fixture": "knee",
+      "profile": "conservative-1568",
+      "allowBurnedIn": true,
+      "expected": {
+        "bundleId": "6f22fd019859afe6f3140c9c0d79e91f0a9cc07f0b858b9b45b3d2af144c95f1",
+        "images": {
+          "img_01.png": "e965fb4e4232bb1956f273adf748e0aa2d1af811bd3a1cc19ae6442890275659"
+        }
+      },
+      "truth": {
+        "viewPosition": "AP",
+        "laterality": "R",
+        "bodyPart": "KNEE"
+      },
+      "report": {
+        "region": "Правое колено, прямая проекция:",
+        "paragraphs": [
+          "Правое колено, прямая проекция. Костно-травматических изменений не выявлено; суставная щель сохранена."
+        ],
+        "conclusion": "ЗАКЛЮЧЕНИЕ: Костной патологии не выявлено.",
+        "findings": [
+          {
+            "statement": "Правое колено, прямая проекция",
+            "factKeys": [
+              "series.1.viewPosition",
+              "series.1.laterality",
+              "series.1.bodyPart"
+            ],
+            "confidence": "high",
+            "basedOn": "tag"
+          }
+        ],
+        "limitations": [
+          "текст выжжен в пикселях: не исключены скрытые подписи"
+        ]
+      }
+    },
+    {
+      "name": "unknown-projection-admits-gap",
+      "fixture": "unknown",
+      "profile": "conservative-1568",
+      "expected": {
+        "bundleId": "86bbb48a1f314667f604536015730ae963be4c3fa3cb0fcf717aaae130d1edca",
+        "images": {
+          "img_01.png": "aa791173dc8388c87a5c20364b9f3184a8c45782fcbc53c112e6c1b284a1a60c"
+        }
+      },
+      "truth": {},
+      "report": {
+        "region": "Обзорная рентгенограмма грудной клетки:",
+        "paragraphs": [
+          "Легкие без очаговых теней. Проекция в данных не указана, размер пикселя не указан."
+        ],
+        "conclusion": "ЗАКЛЮЧЕНИЕ: Очаговой патологии не выявлено.",
+        "findings": [
+          {
+            "statement": "Зона исследования — грудная клетка (по описанию, точной зоны в DICOM нет)",
+            "factKeys": [],
+            "confidence": "low",
+            "basedOn": "heuristic"
+          }
+        ],
+        "limitations": [
+          "нет ViewPosition",
+          "нет PixelSpacing: физические размеры не измеряются"
+        ]
+      }
+    },
+    {
+      "name": "mammography-mono1",
+      "fixture": "mg",
+      "profile": "conservative-1568",
+      "expected": {
+        "bundleId": "f536ee05978af1ccbc0433741d878436d770742be322815cf305317861c0951b",
+        "images": {
+          "img_01.png": "f5821e8eb5041dddbc776cb18b37c8f41b1820a611fa0bfb49b3fd85914c881e"
+        }
+      },
+      "truth": {
+        "laterality": "R",
+        "bodyPart": "BREAST"
+      },
+      "report": {
+        "region": "Правая молочная железа, кранио-каудальная проекция:",
+        "paragraphs": [
+          "Правая молочная железа, CC проекция. Участков патологической плотности не выявлено."
+        ],
+        "conclusion": "ЗАКЛЮЧЕНИЕ: Рентгенологической патологии не выявлено.",
+        "findings": [
+          {
+            "statement": "Правая молочная железа",
+            "factKeys": [
+              "series.1.laterality",
+              "series.1.bodyPart"
+            ],
+            "confidence": "high",
+            "basedOn": "tag"
+          }
+        ],
+        "limitations": []
+      }
+    },
+    {
+      "name": "fluoroscopy-multiframe",
+      "fixture": "rf",
+      "profile": "small-vlm-768",
+      "expected": {
+        "bundleId": "9efb3d02d1941ecfbc7dfd6f38ce242a55082d8dbf446f3ad5d8dd121b9a7954",
+        "images": {
+          "img_01.png": "97016cc584f8b82f9417d219fb968f884cf07267e49cb44b48822c8f214a43f5",
+          "img_02.png": "8b28c0b1fb584556af66a0c57cedc80e325aab20774929c98b64478f667389a8",
+          "img_03.png": "e2be43738668c4538b4c24c957ea57f726e507d8332a258d5bb6c09f2709d85c"
+        }
+      },
+      "truth": {
+        "viewPosition": "AP",
+        "bodyPart": "ABDOMEN"
+      },
+      "report": {
+        "region": "Рентгеноскопия, прямая проекция:",
+        "paragraphs": [
+          "Рентгеноскопия, прямая проекция, три кадра. Прохождение контраста не оценивается по стоп-кадрам."
+        ],
+        "conclusion": "ЗАКЛЮЧЕНИЕ: Данных за патологию нет.",
+        "findings": [
+          {
+            "statement": "Прямая проекция, брюшная полость",
+            "factKeys": [
+              "series.1.viewPosition",
+              "series.1.bodyPart"
+            ],
+            "confidence": "high",
+            "basedOn": "tag"
+          }
+        ],
+        "limitations": [
+          "показаны отдельные кадры, а не вся серия"
+        ]
+      }
+    }
+  ]
+}

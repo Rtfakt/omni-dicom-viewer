@@ -66,7 +66,12 @@ export default function ToolButtonListWrapper({ buttonSection, id }: ToolButtonL
                 data-active={item.isActive}
                 onSelect={() => onInteraction?.({ id, itemId: item.id, commands: item.commands })}
               >
-                <span className="pl-1">{item.label || item.tooltip || item.id}</span>
+                <span className="flex w-full items-center pl-1">
+                  <span>{item.label || item.tooltip || item.id}</span>
+                  {item.hotkey ? (
+                    <span className="text-muted-foreground ml-auto pl-4 text-xs">{item.hotkey}</span>
+                  ) : null}
+                </span>
               </ToolButtonListItem>
             );
           })}

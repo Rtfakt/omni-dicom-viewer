@@ -10,7 +10,9 @@ import {
 } from '@ohif/mode-basic';
 
 export const ai = {
-  workspace: '@ohif/extension-ai.panelModule.aiWorkspace',
+  // The AI mode opens on the chat; the constructor is its own tab next to it.
+  chat: '@ohif/extension-ai.panelModule.aiChat',
+  constructor: '@ohif/extension-ai.panelModule.aiConstructor',
 };
 
 export const extensionDependencies = {
@@ -23,7 +25,7 @@ export const aiLayout = {
   props: {
     ...basicLayout.props,
     leftPanelClosed: true,
-    rightPanels: [ai.workspace],
+    rightPanels: [ai.chat, ai.constructor],
     rightPanelClosed: false,
   },
 };

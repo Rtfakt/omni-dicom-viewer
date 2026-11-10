@@ -35,5 +35,6 @@ describe('modeSwitchPath', () => {
     expect(getModeFallbackLabelKey('viewer')).toBe('Classic');
     expect(getModeFallbackLabelKey('mammo')).toBe('Mammography');
     expect(getModeFallbackLabelKey('cbct')).toBe('CBCT');
+    expect(getModeFallbackLabelKey('xray')).toBe('XRay');
   });
 });

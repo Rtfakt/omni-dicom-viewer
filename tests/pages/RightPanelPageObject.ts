@@ -218,7 +218,10 @@ export class RightPanelPageObject {
         },
       },
       select: async () => {
-        await trackedMeasurementsMenu.click();
+        // The segmentation and measurement tabs live in the panel header's
+        // menu; the icon strip was replaced by named AI tabs plus that menu.
+        await page.getByTestId('side-panel-more-btn').click();
+        await page.getByTestId('trackedMeasurements-menu-item').click();
       },
     };
   }

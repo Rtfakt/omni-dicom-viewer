@@ -258,7 +258,7 @@ const radiantHotkeyBindings = [
   },
   {
     commandName: 'setHangingProtocol',
-    commandOptions: { protocolId: '3d-only' },
+    commandOptions: { protocolId: 'only3D' },
     label: '3D volume rendering',
     keys: ['f3'],
     isEditable: true,

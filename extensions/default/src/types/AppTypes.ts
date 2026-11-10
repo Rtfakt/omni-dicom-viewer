@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-namespace */
 import type { ComponentType } from 'react';
+import type { SidePanelHeaderProps } from '@ohif/ui-next';
 
 declare global {
   namespace AppTypes {
@@ -15,6 +16,15 @@ declare global {
        * renders `null` collapses its slot.
        */
       'ohif.headerRightSide': { items: ComponentType[] };
+
+      /**
+       * Replaces the icon strip a side panel draws as its header, per side. A
+       * side without an entry keeps the built-in tab strip. The custom header
+       * gets the side's tabs and must keep a control that collapses the panel.
+       */
+      'ohif.sidePanelHeader': Partial<
+        Record<'left' | 'right', (props: SidePanelHeaderProps) => React.ReactNode>
+      >;
     }
   }
 }

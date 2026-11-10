@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useDescriptionSheetStore } from '../../../stores';
+import RegionHeading from './RegionHeading';
 
 export default function LumbarSpineConstructor() {
   const { t } = useTranslation('AI');
@@ -9,7 +10,7 @@ export default function LumbarSpineConstructor() {
 
   return (
     <div className="flex flex-1 flex-col gap-2 p-4" onClick={peek}>
-      <h3 className="text-foreground text-base font-medium">{t('RegionLumbarSpine')}</h3>
+      <RegionHeading labelKey="RegionLumbarSpine" />
       <p className="text-muted-foreground text-sm">{t('RegionConstructorPlaceholder')}</p>
     </div>
   );

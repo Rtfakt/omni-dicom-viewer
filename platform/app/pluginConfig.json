@@ -82,6 +82,9 @@
       "packageName": "@ohif/mode-cbct"
     },
     {
+      "packageName": "@ohif/mode-xray"
+    },
+    {
       "packageName": "@ohif/mode-basic"
     },
     {

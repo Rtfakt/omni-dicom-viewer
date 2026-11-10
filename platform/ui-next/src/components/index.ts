@@ -57,6 +57,7 @@ import { ScrollArea, ScrollBar } from './ScrollArea';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './Accordion';
 import { Icons } from './Icons';
 import { SidePanel } from './SidePanel';
+import type { SidePanelHeaderProps } from './SidePanel';
 import { StudyItem } from './StudyItem';
 import { StudyBrowser } from './StudyBrowser';
 import { StudyBrowserSort } from './StudyBrowserSort';
@@ -155,6 +156,7 @@ export { default as LabellingFlow } from './Labelling';
 
 // Segmentation Context Exports
 export { useSegmentationTableContext, useSegmentationExpanded, useSegmentStatistics };
+export type { SidePanelHeaderProps } from './SidePanel';
 
 export {
   Numeric,

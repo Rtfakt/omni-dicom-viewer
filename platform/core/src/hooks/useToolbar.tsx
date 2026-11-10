@@ -2,9 +2,12 @@ import { useCallback, useEffect, useState, useMemo } from 'react';
 import { useSystem } from '../contextProviders/SystemProvider';
 import { ToolbarHookReturn } from './types';
 import { buildButtonCommands } from '../utils';
+import { applyToolbarHotkey } from '../utils/toolbarHotkeys';
+import { useHotkeyDefinitionsVersion } from './useHotkeyDefinitionsVersion';
 
 export function useToolbar({ buttonSection = 'primary' }: withAppTypes): ToolbarHookReturn {
-  const { commandsManager, servicesManager } = useSystem();
+  const { commandsManager, servicesManager, hotkeysManager } = useSystem();
+  const hotkeyVersion = useHotkeyDefinitionsVersion();
   const { toolbarService, viewportGridService } = servicesManager.services;
   const { EVENTS } = toolbarService;
 
@@ -221,8 +224,13 @@ export function useToolbar({ buttonSection = 'primary' }: withAppTypes): Toolbar
     return props.visible !== false;
   });
 
+  const hotkeyDefinitions = hotkeyVersion >= 0 ? hotkeysManager?.hotkeyDefinitions : undefined;
+  const toolbarButtonsWithHotkeys = filteredToolbarButtons.map(button =>
+    applyToolbarHotkey(button, hotkeyDefinitions)
+  );
+
   return {
-    toolbarButtons: filteredToolbarButtons,
+    toolbarButtons: toolbarButtonsWithHotkeys,
     onInteraction,
     ...actions,
   };

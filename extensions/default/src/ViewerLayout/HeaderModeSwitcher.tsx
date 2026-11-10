@@ -9,6 +9,9 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
   Icons,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
 } from '@ohif/ui-next';
 import { useAppConfig } from '@state';
 
@@ -60,18 +63,25 @@ function HeaderModeSwitcher() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          className="text-primary hover:bg-muted pointer-events-auto relative z-10 mr-2 h-auto gap-1 px-2 py-1 text-sm font-medium"
-          data-cy="header-mode-switcher"
-          aria-label={t('Select viewer mode')}
-        >
-          <span>{currentLabel}</span>
-          <Icons.ChevronDown className="h-4 w-4" />
-        </Button>
-      </DropdownMenuTrigger>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              className="text-primary hover:bg-muted pointer-events-auto relative z-10 mr-2 h-auto gap-1 px-2 py-1 text-sm font-medium"
+              data-cy="header-mode-switcher"
+              aria-label={t('Select viewer mode')}
+            >
+              <span>{currentLabel}</span>
+              <Icons.ChevronDown className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">
+          <div className="text-sm">{t('Select viewer mode')}</div>
+        </TooltipContent>
+      </Tooltip>
       <DropdownMenuContent align="start">
         <DropdownMenuRadioGroup
           value={currentRoute}

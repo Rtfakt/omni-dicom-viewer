@@ -38,19 +38,21 @@ With this example, navigation preserves the default keys plus `customizationAlt`
 ## `ohif.headerRightSide`
 
 - **Purpose**: Fills the right side of the viewer header's menu bar, ahead of the
-  settings menu. The key is named for the area, not its contents — the shipped
-  default is the undo/redo buttons followed by the patient info, but the list is
-  yours to reorder, extend or trim.
+  settings menu. The key is named for the area, not its contents.
 - **Value**: `{ items: ComponentType[] }` — an ordered list of components.
 - **How it is applied**: `ViewerHeader` renders each entry as a component
   (`<Item />`) in array order, each in its own slot with a separator after it. An
-  item takes no props and may use hooks (both defaults use `useSystem()`), and an
-  item that renders `null` collapses its slot and separator — that is how patient
-  info disappears under `showPatientInfo: 'disabled'`.
-- **Default**: `extensions/default/src/customizations/headerRightSideCustomization.ts`.
+  item takes no props and may use hooks (both available components use
+  `useSystem()`), and an item that renders `null` collapses its slot and
+  separator — that is how patient info disappears under
+  `showPatientInfo: 'disabled'`.
+- **Default**: empty — `extensions/default/src/customizations/headerRightSideCustomization.ts`.
+  The viewer header ships with only the settings menu; undo/redo remain on their
+  `Ctrl+Z` / `Ctrl+Y` hotkeys, and the patient banner is drawn over the viewport
+  by the cornerstone overlays.
 
-Reordering the list reorders the header — putting patient info ahead of undo/redo
-is just a different array:
+The two components that used to be shipped there are still exported, so putting
+either back is a one-line config change:
 
 ```js
 import HeaderPatientInfo from '@ohif/extension-default/src/ViewerLayout/HeaderPatientInfo';
@@ -58,19 +60,39 @@ import HeaderUndoRedo from '@ohif/extension-default/src/ViewerLayout/HeaderUndoR
 
 window.config = {
   customizationService: [
+    // Both, patient info ahead of undo/redo:
     { 'ohif.headerRightSide': { items: { $set: [HeaderPatientInfo, HeaderUndoRedo] } } },
   ],
 };
 ```
 
 Adding your own component is a `$push`, and removing one is a `$filter`.
-`extension-default` ships the undo/redo removal as a named customization module,
-so hiding those buttons — and only those, leaving the rest of the list alone — is
-a one-line config change:
+
+## `ohif.sidePanelHeader`
+
+- **Purpose**: Replaces the icon strip a side panel draws as its header, per
+  side. The panel body still decides which tab's content is rendered; the header
+  only chooses the tab.
+- **Value**: `Partial<Record<'left' | 'right', (props: SidePanelHeaderProps) => ReactNode>>`.
+  A side without an entry keeps the built-in tab strip.
+- **How it is applied**: `SidePanelWithServices` resolves the entry once per
+  mount and passes it to `SidePanel` as `renderHeader`. The renderer receives
+  `{ side, tabs, activeTabIndex, isExpanded, onSelectTab, onToggle }`, where
+  `tabs` is the panel service's list for that side (each entry carries `name`,
+  `label`, `iconName` and `iconLabel`) and `onSelectTab(index)` activates one.
+  The panel's collapse control is drawn by `SidePanel` itself, so a custom
+  header does not need to provide one.
+- **Default**: unset for both sides. `extension-ai` sets the right side to its
+  own header, which names the chat and report-constructor tabs and folds the
+  segmentation and measurement tabs into a menu.
 
 ```js
+import AiRightPanelHeader from '@ohif/extension-ai/src/panels/AiRightPanelHeader';
+
 window.config = {
-  customizationService: ['@ohif/extension-default.customizationModule.hideHeaderUndoRedo'],
+  customizationService: [
+    { 'ohif.sidePanelHeader': { right: { $set: AiRightPanelHeader } } },
+  ],
 };
 ```
 

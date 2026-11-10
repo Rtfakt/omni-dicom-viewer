@@ -1,4 +1,5 @@
 export * from './useToolbar';
+export * from './useHotkeyDefinitionsVersion';
 export * from './types';
 export * from './useViewportRef';
 export * from './useViewportSize';

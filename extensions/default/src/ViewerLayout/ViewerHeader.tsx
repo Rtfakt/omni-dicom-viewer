@@ -108,6 +108,8 @@ function ViewerHeader({ appConfig }: withAppTypes<{ appConfig: AppTypes.Config }
       menuOptions={menuOptions}
       isReturnEnabled={!!appConfig.showStudyList}
       onClickReturnButton={onClickReturnButton}
+      returnTooltip={appConfig.showStudyList ? t('Header:Study list') : undefined}
+      menuButtonTooltip={t('Header:Options')}
       WhiteLabeling={appConfig.whiteLabeling}
       LogoAdjacent={<HeaderModeSwitcher />}
       Secondary={<Toolbar buttonSection="secondary" />}

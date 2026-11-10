@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { SidePanel } from '@ohif/ui-next';
+import type { SidePanelHeaderProps } from '@ohif/ui-next';
 import { Types } from '@ohif/core';
 
 export type SidePanelWithServicesProps = {
@@ -17,6 +18,24 @@ export type SidePanelWithServicesProps = {
   collapsedInsideBorderSize?: number;
   collapsedOutsideBorderSize?: number;
 };
+
+/**
+ * Resolves the `ohif.sidePanelHeader` customization, if a site or extension
+ * registered one for this side. The customization is a map from side to a
+ * header component, so the left panel can keep its icon strip while the right
+ * panel draws labels and a menu.
+ */
+function getSidePanelHeader(
+  servicesManager: AppTypes.ServicesManager,
+  side: 'left' | 'right'
+): ((props: SidePanelHeaderProps) => React.ReactNode) | undefined {
+  const { customizationService } = servicesManager.services;
+  const headers = customizationService?.getCustomization?.('ohif.sidePanelHeader') as
+    | Partial<Record<'left' | 'right', (props: SidePanelHeaderProps) => React.ReactNode>>
+    | undefined;
+
+  return headers?.[side];
+}
 
 const SidePanelWithServices = ({
   servicesManager,
@@ -36,6 +55,9 @@ const SidePanelWithServices = ({
   const [activeTabIndex, setActiveTabIndex] = useState(activeTabIndexProp ?? 0);
   const [closedManually, setClosedManually] = useState(false);
   const [tabs, setTabs] = useState(tabsProp ?? panelService.getPanels(side));
+
+  // Resolved once per mount: a site's header choice is configuration, not state.
+  const [renderHeader] = useState(() => getSidePanelHeader(servicesManager, side));
 
   const handleActiveTabIndexChange = useCallback(
     ({ activeTabIndex }) => {
@@ -115,6 +137,7 @@ const SidePanelWithServices = ({
       onOpen={handleOpen}
       onClose={handleClose}
       onActiveTabIndexChange={handleActiveTabIndexChange}
+      renderHeader={renderHeader}
     />
   );
 };

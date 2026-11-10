@@ -1,0 +1,11 @@
+{
+  "id": "text-only",
+  "label": "Text only (no images)",
+  "supportsImages": false,
+  "maxImagesPerRequest": 0,
+  "maxImageSidePx": 0,
+  "imageFormat": "png",
+  "maxContextTokens": 16000,
+  "supportsJsonMode": true,
+  "notes": "Sanity check: what a model says from tags alone, and whether it invents findings."
+}

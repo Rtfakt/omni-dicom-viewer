@@ -141,6 +141,8 @@ function commandsModule({
     displaySetService,
   } = servicesManager.services as AppTypes.Services;
 
+  let mprOrientationTimer: ReturnType<typeof setInterval> | undefined;
+
   function _getActiveViewportEnabledElement() {
     return getActiveViewportEnabledElement(viewportGridService);
   }
@@ -2315,10 +2317,39 @@ function commandsModule({
       });
     },
     setMprOrientation: ({ orientation }) => {
-      commandsManager.run('setHangingProtocol', { protocolId: 'mpr' });
-      setTimeout(() => {
-        actions.setViewportOrientation({ orientation });
-      }, 0);
+      const applied = commandsManager.run('setHangingProtocol', { protocolId: 'mpr' });
+      if (applied === false) {
+        return;
+      }
+
+      if (mprOrientationTimer) {
+        clearInterval(mprOrientationTimer);
+        mprOrientationTimer = undefined;
+      }
+
+      // The MPR grid mounts its volume viewports after this command returns.
+      const ready = () => {
+        const viewportId = viewportGridService.getActiveViewportId();
+        const viewport = cornerstoneViewportService.getCornerstoneViewport(viewportId);
+        return Boolean(viewport && getViewportAdapter(viewport).canReorientInPlace());
+      };
+      const apply = () => actions.setViewportOrientation({ orientation });
+
+      if (ready()) {
+        apply();
+        return;
+      }
+
+      let attempts = 0;
+      mprOrientationTimer = setInterval(() => {
+        attempts += 1;
+        if (!ready() && attempts < 30) {
+          return;
+        }
+        clearInterval(mprOrientationTimer);
+        mprOrientationTimer = undefined;
+        apply();
+      }, 100);
     },
     setViewportOrientation: ({ viewportId, orientation }) => {
       const targetViewportId = viewportId || viewportGridService.getActiveViewportId();

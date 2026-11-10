@@ -1334,12 +1334,12 @@ window.config = {
         default.
       </>
     ),
-    default: '{ items: [HeaderOpenLocal, HeaderUndoRedo, HeaderPatientInfo] }',
+    default: '{ items: [] }',
     configurationIntro: (
       <p style={{ margin: 0 }}>
-        Reorder or extend the list with <code>$set</code> / <code>$push</code>. To drop just the
-        undo/redo buttons, <code>extension-default</code> ships that as a named module:{' '}
-        <code>'@ohif/extension-default.customizationModule.hideHeaderUndoRedo'</code>.
+        The shipped list is empty: the header carries only the settings menu, undo/redo stay on
+        their hotkeys, and the patient banner is drawn over the viewport. Put either component
+        back with <code>$set</code> / <code>$push</code>.
       </p>
     ),
     configuration: `

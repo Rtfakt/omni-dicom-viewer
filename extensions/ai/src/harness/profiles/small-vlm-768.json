@@ -1,0 +1,11 @@
+{
+  "id": "small-vlm-768",
+  "label": "Small VLM: 768 px, one image per request",
+  "supportsImages": true,
+  "maxImagesPerRequest": 1,
+  "maxImageSidePx": 768,
+  "imageFormat": "png",
+  "maxContextTokens": 8000,
+  "supportsJsonMode": false,
+  "notes": "For models that degrade on large images or accept a single image; the CLI splits the request into prompt.partN.json."
+}

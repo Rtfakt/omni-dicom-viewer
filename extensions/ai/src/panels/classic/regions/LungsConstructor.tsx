@@ -8,6 +8,7 @@ import {
   DESCRIPTION_SHEET_OPEN_HEIGHT,
   useDescriptionSheetStore,
 } from '../../../stores';
+import RegionHeading from './RegionHeading';
 
 const PRESET_IDS = {
   NORMAL: 'normal',
@@ -48,7 +49,7 @@ export default function LungsConstructor() {
 
   return (
     <div className="flex flex-1 flex-col gap-3 p-4">
-      <h3 className="text-foreground text-base font-medium">{t('RegionLungs')}</h3>
+      <RegionHeading labelKey="RegionLungs" />
       <ToggleGroup
         type="single"
         value={preset}
@@ -60,10 +61,7 @@ export default function LungsConstructor() {
         variant="outline"
         className="w-full"
       >
-        <ToggleGroupItem
-          value={PRESET_IDS.NORMAL}
-          className="flex-1 px-3 text-sm"
-        >
+        <ToggleGroupItem value={PRESET_IDS.NORMAL} className="flex-1 px-3 text-sm">
           {t('PresetNormal')}
         </ToggleGroupItem>
       </ToggleGroup>

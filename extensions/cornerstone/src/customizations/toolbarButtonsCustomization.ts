@@ -245,16 +245,10 @@ const toolbarButtons: Button[] = [
       icon: 'OrientationSwitchA',
       label: i18n.t('Buttons:Axial'),
       tooltip: i18n.t('Buttons:Axial'),
-      commands: [
-        {
-          commandName: 'setHangingProtocol',
-          commandOptions: { protocolId: 'mpr' },
-        },
-        {
-          commandName: 'setViewportOrientation',
-          commandOptions: { orientation: 'axial' },
-        },
-      ],
+      commands: {
+        commandName: 'setMprOrientation',
+        commandOptions: { orientation: 'axial' },
+      },
       evaluate: 'evaluate.action',
     },
   },
@@ -265,16 +259,10 @@ const toolbarButtons: Button[] = [
       icon: 'OrientationSwitchS',
       label: i18n.t('Buttons:Sagittal'),
       tooltip: i18n.t('Buttons:Sagittal'),
-      commands: [
-        {
-          commandName: 'setHangingProtocol',
-          commandOptions: { protocolId: 'mpr' },
-        },
-        {
-          commandName: 'setViewportOrientation',
-          commandOptions: { orientation: 'sagittal' },
-        },
-      ],
+      commands: {
+        commandName: 'setMprOrientation',
+        commandOptions: { orientation: 'sagittal' },
+      },
       evaluate: 'evaluate.action',
     },
   },
@@ -285,16 +273,10 @@ const toolbarButtons: Button[] = [
       icon: 'OrientationSwitchC',
       label: i18n.t('Buttons:Coronal'),
       tooltip: i18n.t('Buttons:Coronal'),
-      commands: [
-        {
-          commandName: 'setHangingProtocol',
-          commandOptions: { protocolId: 'mpr' },
-        },
-        {
-          commandName: 'setViewportOrientation',
-          commandOptions: { orientation: 'coronal' },
-        },
-      ],
+      commands: {
+        commandName: 'setMprOrientation',
+        commandOptions: { orientation: 'coronal' },
+      },
       evaluate: 'evaluate.action',
     },
   },
@@ -307,7 +289,7 @@ const toolbarButtons: Button[] = [
       tooltip: i18n.t('Buttons:3D Volume Rendering'),
       commands: {
         commandName: 'setHangingProtocol',
-        commandOptions: { protocolId: '3d-only' },
+        commandOptions: { protocolId: 'only3D' },
       },
       evaluate: 'evaluate.action',
     },

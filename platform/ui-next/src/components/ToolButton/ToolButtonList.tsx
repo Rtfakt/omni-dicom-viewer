@@ -134,12 +134,15 @@ interface ToolButtonListItemProps extends React.ComponentProps<typeof DropdownMe
   className?: string;
   disabledText?: string;
   tooltip?: string;
+  /** Stripped so a live hotkey label is not forwarded to the DOM node. */
+  hotkey?: string;
 }
 
 const ToolButtonListItem = React.forwardRef<
   React.ElementRef<typeof DropdownMenuItem>,
   ToolButtonListItemProps
->(({ className, children, icon, disabledText, tooltip, disabled, ...props }, ref) => {
+>(({ className, children, icon, disabledText, tooltip, hotkey, disabled, ...props }, ref) => {
+  void hotkey;
   const defaultTooltip = tooltip || (typeof children === 'string' ? children : undefined);
 
   const menuItem = (

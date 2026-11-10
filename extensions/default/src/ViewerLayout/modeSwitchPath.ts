@@ -1,4 +1,4 @@
-export const SWITCHABLE_MODE_ROUTES = ['viewer', 'mammo', 'cbct'] as const;
+export const SWITCHABLE_MODE_ROUTES = ['viewer', 'mammo', 'cbct', 'xray'] as const;
 
 export type SwitchableModeRoute = (typeof SWITCHABLE_MODE_ROUTES)[number];
 
@@ -6,6 +6,7 @@ const FALLBACK_LABEL_KEYS: Record<SwitchableModeRoute, string> = {
   viewer: 'Classic',
   mammo: 'Mammography',
   cbct: 'CBCT',
+  xray: 'XRay',
 };
 
 const DROPPED_QUERY_KEYS = new Set(['hangingprotocolid', 'stageid']);

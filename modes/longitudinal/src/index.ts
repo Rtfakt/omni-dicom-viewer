@@ -19,7 +19,13 @@ export const tracked = {
 };
 
 export const ai = {
-  workspace: '@ohif/extension-ai.panelModule.aiWorkspace',
+  // Two tabs, not one: the chat and the report constructor are separate panel
+  // headers now, and the panel strip names them instead of drawing icons.
+  chat: '@ohif/extension-ai.panelModule.aiChat',
+  constructor: '@ohif/extension-ai.panelModule.aiConstructor',
+  // The model export is an AI tool, not part of the report constructor. It is
+  // its own tab so the constructor stays usable with no AI configured.
+  harness: '@ohif/extension-ai.panelModule.xrayHarness',
 };
 
 export const extensionDependencies = {
@@ -38,7 +44,13 @@ export const longitudinalInstance = {
     // `leftPanels` / `rightPanels` customizations so `mode` phase
     // blocks and global customizations can modify them.
     leftPanels: [tracked.thumbnailList],
-    rightPanels: [ai.workspace, cornerstone.segmentation, tracked.measurements],
+    rightPanels: [
+      ai.chat,
+      ai.constructor,
+      ai.harness,
+      cornerstone.segmentation,
+      tracked.measurements,
+    ],
     rightPanelClosed: false,
     viewports: [
       {

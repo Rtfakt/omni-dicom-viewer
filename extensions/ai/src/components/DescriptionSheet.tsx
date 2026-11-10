@@ -3,7 +3,12 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@ohif/ui-next';
 
-import { copyTextProtocol, protocolTypographyStyle } from '../protocols/textProtocol';
+import {
+  copyReportText,
+  copyTextProtocol,
+  protocolTypographyStyle,
+  selectionToClipboard,
+} from '../protocols/textProtocol';
 import { DESCRIPTION_SHEET_COLLAPSED_HEIGHT, useDescriptionSheetStore } from '../stores';
 import ProtocolText from './ProtocolText';
 
@@ -39,6 +44,7 @@ export default function DescriptionSheet() {
   const [isDragging, setIsDragging] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const copyResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const textContainerRef = useRef<HTMLDivElement | null>(null);
   const dragStateRef = useRef<{
     pointerId: number;
     startY: number;
@@ -144,20 +150,38 @@ export default function DescriptionSheet() {
     };
   }, []);
 
-  const onCopyClick = useCallback(async () => {
-    const { text: currentText, protocol: currentProtocol } = useDescriptionSheetStore.getState();
-
-    try {
-      if (currentProtocol) {
-        await copyTextProtocol(currentProtocol);
-      } else {
-        await navigator.clipboard.writeText(currentText);
-      }
-    } catch (error) {
-      console.error('Failed to copy description to clipboard:', error);
+  /**
+   * A manual select-and-copy inside the sheet would otherwise put the browser's
+   * own HTML on the clipboard, which Word restyles on paste. Replacing the
+   * flavours with the protocol markup keeps both ways of copying identical.
+   */
+  useEffect(() => {
+    const container = textContainerRef.current;
+    if (!container) {
       return;
     }
 
+    const onCopy = (event: ClipboardEvent) => {
+      if (!event.clipboardData) {
+        return;
+      }
+
+      const payload = selectionToClipboard(container);
+      if (!payload) {
+        return;
+      }
+
+      event.clipboardData.setData('text/html', payload.html);
+      event.clipboardData.setData('text/plain', payload.text);
+      event.preventDefault();
+    };
+
+    container.addEventListener('copy', onCopy);
+
+    return () => container.removeEventListener('copy', onCopy);
+  }, [root, isActive]);
+
+  const showCopiedFeedback = useCallback(() => {
     setIsCopied(true);
 
     if (copyResetRef.current) {
@@ -169,6 +193,23 @@ export default function DescriptionSheet() {
       copyResetRef.current = null;
     }, COPY_FEEDBACK_MS);
   }, []);
+
+  const onCopyClick = useCallback(async () => {
+    const { text: currentText, protocol: currentProtocol } = useDescriptionSheetStore.getState();
+
+    try {
+      if (currentProtocol) {
+        await copyTextProtocol(currentProtocol);
+      } else {
+        await copyReportText(currentText);
+      }
+    } catch (error) {
+      console.error('Failed to copy description to clipboard:', error);
+      return;
+    }
+
+    showCopiedFeedback();
+  }, [showCopiedFeedback]);
 
   const onGrabberPointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
     if (!root || event.button !== 0) {
@@ -223,6 +264,7 @@ export default function DescriptionSheet() {
         </Button>
       </div>
       <div
+        ref={textContainerRef}
         className="text-foreground min-h-0 flex-1 overflow-auto px-4 pb-3"
         style={protocolTypographyStyle}
       >

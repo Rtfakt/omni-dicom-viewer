@@ -348,21 +348,25 @@ export class MainToolbarPageObject {
       },
     };
   }
+  /**
+   * Undo has no toolbar button — the header carries only the settings menu —
+   * so the page object presses the hotkey the app binds to the command.
+   */
   get undo() {
-    const button = this.page.getByTestId('undo-btn');
+    const page = this.page;
     return {
-      button,
+      button: page.getByTestId('undo-btn'),
       async click() {
-        await button.click();
+        await page.keyboard.press('ControlOrMeta+z');
       },
     };
   }
   get redo() {
-    const button = this.page.getByTestId('redo-btn');
+    const page = this.page;
     return {
-      button,
+      button: page.getByTestId('redo-btn'),
       async click() {
-        await button.click();
+        await page.keyboard.press('ControlOrMeta+y');
       },
     };
   }

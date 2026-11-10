@@ -1,18 +1,32 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { BODY_REGION_HITS } from './bodyRegionHits';
+import { BODY_SIDE_LABEL_KEYS, type BodySide } from './bodySide';
+import { BODY_REGION_HITS, type BodyRegionHit } from './bodyRegionHits';
 import { REGION_REGISTRY, type BodyRegionId } from './regionRegistry';
 
+type RegionPick = {
+  regionId: BodyRegionId;
+  /** Side of a paired region the zone stands for; absent on midline regions. */
+  side?: BodySide;
+};
+
 type BodyRegionPickerProps = {
-  onSelectRegion: (regionId: BodyRegionId) => void;
+  onSelectRegion: (pick: RegionPick) => void;
 };
 
 /**
  * Front-facing human silhouette with one flat layer of region buttons.
  * The silhouette itself is inert; only the buttons are interactive.
+ *
+ * A frontal view is read the way a radiograph is read: the patient's right side
+ * falls on the left of the image, so the zones on the left of the screen are the
+ * patient's right side. The R/L markers repeat that at a glance.
  */
 function BodySilhouette() {
+  const { t } = useTranslation('AI');
+  const markerClass = 'fill-current text-[10px] font-semibold';
+
   return (
     <svg
       viewBox="0 0 200 440"
@@ -55,20 +69,40 @@ function BodySilhouette() {
         <ellipse cx="77" cy="416" rx="14" ry="10" />
         <ellipse cx="123" cy="416" rx="14" ry="10" />
       </g>
+      {/* Radiograph markers: the patient's right side is the image's left one. */}
+      <g className="fill-current">
+        <text x="6" y="14" className={markerClass}>
+          {t('SideMarkerRight')}
+        </text>
+        <text x="186" y="14" className={markerClass}>
+          {t('SideMarkerLeft')}
+        </text>
+      </g>
     </svg>
   );
 }
 
+function hitKey(hit: BodyRegionHit): string {
+  return hit.side ? `${hit.id}-${hit.side}` : hit.id;
+}
+
 export default function BodyRegionPicker({ onSelectRegion }: BodyRegionPickerProps) {
   const { t } = useTranslation('AI');
-  const [hoveredId, setHoveredId] = useState<BodyRegionId | null>(null);
+  const [hoveredHit, setHoveredHit] = useState<BodyRegionHit | null>(null);
+
+  const hoveredLabel = hoveredHit
+    ? [
+        t(REGION_REGISTRY[hoveredHit.id].labelKey),
+        hoveredHit.side && t(BODY_SIDE_LABEL_KEYS[hoveredHit.side]),
+      ]
+        .filter(Boolean)
+        .join(', ')
+    : null;
 
   return (
     <div className="flex flex-col gap-1 p-4">
       <h3 className="text-foreground text-base font-medium">{t('SelectBodyRegion')}</h3>
-      <p className="text-primary min-h-5 text-sm">
-        {hoveredId ? t(REGION_REGISTRY[hoveredId].labelKey) : '\u00a0'}
-      </p>
+      <p className="text-primary min-h-5 text-sm">{hoveredLabel ?? '\u00a0'}</p>
       <div
         className="relative mx-auto mt-2 w-full max-w-[230px]"
         style={{ aspectRatio: '200 / 440' }}
@@ -76,10 +110,14 @@ export default function BodyRegionPicker({ onSelectRegion }: BodyRegionPickerPro
         <BodySilhouette />
         {BODY_REGION_HITS.map(hit => (
           <button
-            key={`${hit.id}-${hit.left}`}
+            key={hitKey(hit)}
             type="button"
-            aria-label={t(REGION_REGISTRY[hit.id].labelKey)}
-            className="bg-primary/10 ring-primary/30 hover:bg-primary/40 focus-visible:bg-primary/40 absolute rounded ring-1 transition-colors"
+            aria-label={
+              hit.side
+                ? `${t(REGION_REGISTRY[hit.id].labelKey)} — ${t(BODY_SIDE_LABEL_KEYS[hit.side])}`
+                : t(REGION_REGISTRY[hit.id].labelKey)
+            }
+            className="bg-primary/10 ring-primary/30 hover:bg-primary/40 focus-visible:bg-primary/40 absolute flex items-center justify-center rounded ring-1 transition-colors"
             style={{
               top: `${hit.top}%`,
               left: `${hit.left}%`,
@@ -87,12 +125,20 @@ export default function BodyRegionPicker({ onSelectRegion }: BodyRegionPickerPro
               height: `${hit.height}%`,
               zIndex: hit.zIndex ?? 1,
             }}
-            onMouseEnter={() => setHoveredId(hit.id)}
-            onMouseLeave={() => setHoveredId(null)}
-            onFocus={() => setHoveredId(hit.id)}
-            onBlur={() => setHoveredId(null)}
-            onClick={() => onSelectRegion(hit.id)}
-          />
+            onMouseEnter={() => setHoveredHit(hit)}
+            onMouseLeave={() => setHoveredHit(null)}
+            onFocus={() => setHoveredHit(hit)}
+            onBlur={() => setHoveredHit(null)}
+            onClick={() => onSelectRegion({ regionId: hit.id, side: hit.side })}
+          >
+            {hit.captionKey ? (
+              // Zones are otherwise blank, so a zone stacked on another one is
+              // invisible; the caption is what makes it findable.
+              <span className="text-foreground/80 pointer-events-none select-none text-[9px] font-semibold leading-none">
+                {t(hit.captionKey)}
+              </span>
+            ) : null}
+          </button>
         ))}
       </div>
     </div>

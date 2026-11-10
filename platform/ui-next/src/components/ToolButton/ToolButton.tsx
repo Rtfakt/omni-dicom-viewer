@@ -32,6 +32,8 @@ interface ToolButtonProps {
   icon?: string;
   label?: string;
   tooltip?: string;
+  /** Live hotkey label from HotkeysManager. Empty when the command has no binding. */
+  hotkey?: string;
   size?: 'default' | 'small';
   isActive?: boolean;
   isToggled?: boolean;
@@ -49,6 +51,7 @@ function ToolButton(props: ToolButtonProps) {
     icon = 'MissingIcon',
     label,
     tooltip,
+    hotkey,
     size = 'default',
     disabled = false,
     isActive = false,
@@ -70,11 +73,12 @@ function ToolButton(props: ToolButtonProps) {
     className
   );
 
-  const defaultTooltip = label;
+  const name = label || tooltip;
+  const description = tooltip && tooltip !== name ? tooltip : null;
   const disabledTooltip = disabled && disabledText ? disabledText : null;
-  const hasSecondaryTooltip = tooltip || disabledTooltip;
+  const hasSecondaryTooltip = Boolean(description || hotkey || disabledTooltip);
 
-  const showTooltip = hasSecondaryTooltip || defaultTooltip;
+  const showTooltip = hasSecondaryTooltip || Boolean(name);
 
   return (
     <Tooltip>
@@ -99,7 +103,7 @@ function ToolButton(props: ToolButtonProps) {
             }}
             variant="ghost"
             size="icon"
-            aria-label={defaultTooltip}
+            aria-label={hotkey && name ? `${name} (${hotkey})` : name}
             disabled={disabled}
             name={id}
           >
@@ -118,11 +122,12 @@ function ToolButton(props: ToolButtonProps) {
       >
         {showTooltip && (
           <div className="space-y-1">
-            {defaultTooltip && <div className="text-sm">{defaultTooltip}</div>}
+            {name && <div className="text-sm">{name}</div>}
+            {hotkey && <div className="text-muted-foreground text-xs">{hotkey}</div>}
             {disabledTooltip ? (
               <div className="text-muted-foreground text-xs">{disabledTooltip}</div>
             ) : (
-              tooltip && <div className="text-muted-foreground text-xs">{tooltip}</div>
+              description && <div className="text-muted-foreground text-xs">{description}</div>
             )}
           </div>
         )}

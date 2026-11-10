@@ -1,0 +1,11 @@
+{
+  "id": "conservative-1568",
+  "label": "Conservative: 1568 px, up to 8 images",
+  "supportsImages": true,
+  "maxImagesPerRequest": 8,
+  "maxImageSidePx": 1568,
+  "imageFormat": "png",
+  "maxContextTokens": 32000,
+  "supportsJsonMode": true,
+  "notes": "Default. Longest side 1568 px keeps VLM token cost sane for a two-view chest study."
+}
